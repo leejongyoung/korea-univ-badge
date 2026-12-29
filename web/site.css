@@ -52,7 +52,15 @@ h2 { font-size: 20px; font-weight: 730; line-height: 1.3; letter-spacing: -.035e
 #changes-list li + li { margin-top: 6px }
 #changes-empty { padding-inline: 16px; color: var(--muted) }
 .badge-diff { margin: 14px 16px 0; border-top: 1px solid var(--line); padding-top: 12px }
-#diff-title { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 10px; margin: 0 0 8px; font-size: 14px }
+.diff-heading { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px }
+#diff-title { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 10px; font-size: 14px }
+#diff-reset { flex: none; font-size: 13px; color: var(--accent); min-height: 32px }
+.diff-versions { display: grid; grid-template-columns: minmax(0, 1fr) 40px minmax(0, 1fr); align-items: end; gap: 8px; margin-bottom: 12px }
+.diff-versions label { font-size: 13px; font-weight: 600; color: var(--muted) }
+.diff-versions select { display: block; width: 100%; height: 40px; margin-top: 4px; padding-inline: 10px 26px; background-position: right 7px center; border-radius: 9px; color: var(--ink); font-size: 14px }
+#diff-swap { height: 40px; border: 1px solid var(--line); border-radius: 9px; color: var(--accent) }
+#diff-swap:enabled:hover { background: var(--tint) }
+#diff-swap:disabled, #diff-reset:disabled { color: var(--muted); cursor: default }
 #diff-base, #diff-empty, #diff-list small { font-size: 13px; font-weight: 400; color: var(--muted) }
 .diff-controls { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px }
 .diff-controls button { gap: 5px; border: 1px solid var(--line); border-radius: 8px; min-height: 40px; background: var(--tint); color: var(--accent) }

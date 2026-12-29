@@ -45,6 +45,42 @@ for (const item of catalog.items) {
 
 const diffButtons = document.querySelectorAll('[data-diff]');
 const diffList = $('#diff-list');
+const diffFrom = $('#diff-from');
+const diffTo = $('#diff-to');
+const diffSwap = $('#diff-swap');
+const diffReset = $('#diff-reset');
+const refs = ['main', ...catalog.versions];
+for (const ref of refs) {
+  diffFrom.add(new Option(ref, ref));
+  diffTo.add(new Option(ref, ref));
+}
+let comparison;
+
+function previousRef(ref) {
+  return refs[refs.indexOf(ref) + 1] || '';
+}
+
+function compareBadges(from, to) {
+  const diff = { added: [], changed: [], removed: [] };
+  if (from === to) return diff;
+  if (!from) return { ...diff, added: catalog.indexes[to] };
+  const before = new Map();
+  for (const index of catalog.indexes[from]) before.set(catalog.items[index].id, index);
+  for (const after of catalog.indexes[to]) {
+    const id = catalog.items[after].id;
+    const index = before.get(id);
+    if (index === undefined) {
+      diff.added.push(after);
+      continue;
+    }
+    before.delete(id);
+    // Equal search records share an index. Compare SVGs independently of metadata.
+    const svg = catalog.svgRevisions[from][id] !== catalog.svgRevisions[to][id];
+    if (index !== after || svg) diff.changed.push({ before: index, after, svg });
+  }
+  diff.removed = Array.from(before.values());
+  return diff;
+}
 
 function badgeLink(item, ref) {
   const link = document.createElement('a');
@@ -69,30 +105,51 @@ function diffRow(kind, entry, ref, previous) {
   return row;
 }
 
-function showBadgeChanges(ref, kind) {
-  const diff = catalog.comparisons[ref];
-  $('#diff-base').textContent = diff.previous ? `${diff.previous} → ${ref}`
-    : ref === 'main' ? '정식판 없음 · 전체 목록' : '첫 정식판 · 전체 배지 추가';
-  for (const button of diffButtons) {
-    const key = button.dataset.diff;
-    const count = diff[key].length;
-    button.querySelector('strong').textContent = `${count}개`;
-    button.disabled = !count;
-    button.setAttribute('aria-expanded', key === kind);
-  }
-  $('#diff-empty').hidden = Boolean(diff.added.length || diff.changed.length || diff.removed.length);
+function showDiffList(kind) {
+  for (const button of diffButtons) button.setAttribute('aria-expanded', button.dataset.diff === kind);
   diffList.hidden = !kind;
   diffList.replaceChildren();
   if (!kind) return;
   const fragment = document.createDocumentFragment();
-  for (const entry of diff[kind]) fragment.append(diffRow(kind, entry, ref, diff.previous));
+  for (const entry of comparison[kind]) {
+    fragment.append(diffRow(kind, entry, diffTo.value, diffFrom.value));
+  }
   diffList.append(fragment);
   diffList.scrollTop = 0;
 }
 
+function showBadgeChanges(from, to) {
+  diffFrom.value = from;
+  diffTo.value = to;
+  diffSwap.disabled = !from || from === to;
+  diffReset.disabled = to === version.value && from === previousRef(to);
+  $('#diff-base').textContent = from ? `${from} → ${to}`
+    : to === 'main' ? '정식판 없음 · 전체 목록' : '첫 정식판 · 전체 배지 추가';
+  comparison = compareBadges(from, to);
+  for (const button of diffButtons) {
+    const count = comparison[button.dataset.diff].length;
+    button.querySelector('strong').textContent = `${count}개`;
+    button.disabled = !count;
+  }
+  const empty = $('#diff-empty');
+  empty.hidden = Boolean(comparison.added.length || comparison.changed.length || comparison.removed.length);
+  empty.textContent = from === to ? '같은 버전입니다. 다른 버전을 선택해 비교하세요.'
+    : '추가·변경·삭제된 배지가 없습니다.';
+  showDiffList();
+}
+
+function changeComparison(from, to) {
+  showBadgeChanges(from, to);
+  saveSelection();
+}
+
+diffFrom.addEventListener('change', () => changeComparison(diffFrom.value, diffTo.value));
+diffTo.addEventListener('change', () => changeComparison(diffFrom.value || previousRef(diffTo.value), diffTo.value));
+diffSwap.addEventListener('click', () => changeComparison(diffTo.value, diffFrom.value));
+diffReset.addEventListener('click', () => changeComparison(previousRef(version.value), version.value));
 for (const button of diffButtons) button.addEventListener('click', () => {
   const open = button.getAttribute('aria-expanded') === 'true';
-  showBadgeChanges(version.value, open ? null : button.dataset.diff);
+  showDiffList(open ? null : button.dataset.diff);
 });
 
 function showChanges(ref) {
@@ -116,7 +173,7 @@ function showChanges(ref) {
 function useCatalog(ref, preferredGroup, preferredRegion) {
   version.value = searchVersion.value = ref;
   showChanges(ref);
-  showBadgeChanges(ref);
+  showBadgeChanges(previousRef(ref), ref);
   items = catalog.indexes[ref].map(index => catalog.items[index]);
   for (const [select, preferred] of [[group, preferredGroup], [region, preferredRegion]]) {
     const values = new Set(items.map(item => item[select.id]).filter(Boolean));
@@ -134,6 +191,10 @@ for (const select of [sort, style, version]) {
   if (Array.from(select.options).some(opt => opt.value === value)) select.value = value;
 }
 useCatalog(version.value, params.get('group'), params.get('region'));
+if (refs.includes(params.get('from')) && refs.includes(params.get('to'))) {
+  showBadgeChanges(params.get('from'), params.get('to'));
+  $('#changes').open = true;
+}
 search.value = (params.get('q') || '').slice(0, search.maxLength);
 
 function saveSelection() {
@@ -141,6 +202,10 @@ function saveSelection() {
   if (search.value) next.set('q', search.value);
   for (const select of selects) {
     if (select.selectedIndex > 0) next.set(select.id, select.value);
+  }
+  if (!diffReset.disabled) {
+    next.set('from', diffFrom.value);
+    next.set('to', diffTo.value);
   }
   if (selected && selected !== matches[0]) next.set('id', selected.id);
   if (color !== catalog.defaultColor) next.set('color', color);

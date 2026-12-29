@@ -80,38 +80,25 @@ def search_catalog(versions):
     return items, indexes
 
 
-def changed_svg_ids(previous, ref):
-    revisions = [f'refs/tags/{previous}']
-    if ref != 'main':
-        revisions.append(f'refs/tags/{ref}')
-    paths = subprocess.check_output(
-        ['git', 'diff', '--name-only', '--no-renames', '-z', *revisions, '--', 'badges/'], cwd=ROOT)
-    return {match[1].decode('ascii') for path in paths.split(b'\0')
-            if (match := re.fullmatch(rb'badges/([a-z0-9_-]+)/[^/]+\.svg', path))}
-
-
-def badge_changes(before, after, svg_ids):
-    # Catalog indexes share a row only when all displayed and searchable fields match.
-    return dict(
-        added=[index for key, index in after.items() if key not in before],
-        changed=[dict(before=before[key], after=index, svg=key in svg_ids)
-                 for key, index in after.items()
-                 if key in before and (before[key] != index or key in svg_ids)],
-        removed=[index for key, index in before.items() if key not in after],
-    )
-
-
-def compare_badges(items, indexes):
-    comparisons = {}
-    previous = None
-    before = {}
-    # indexes is ordered main, newest release, ..., oldest release.
-    for ref in reversed(indexes):
-        after = {items[i]['id']: i for i in indexes[ref]}
-        svg_ids = changed_svg_ids(previous, ref) if previous else set()
-        comparisons[ref] = dict(previous=previous, **badge_changes(before, after, svg_ids))
-        previous, before = ref, after
-    return comparisons
+def svg_revisions(versions):
+    """Give matching SVG sets the same number, including after a revert."""
+    revisions = {'main': {}}
+    numbers = {}
+    for tag in versions:
+        # Each tag is compared to the same working tree. Only differing paths
+        # and their tag-side blob IDs are needed to identify the entire set.
+        raw = subprocess.check_output(
+            ['git', 'diff', '--raw', '--no-abbrev', '--no-renames', '-z',
+             f'refs/tags/{tag}', '--', 'badges/'], cwd=ROOT)
+        changes = {}
+        fields = iter(raw.split(b'\0'))
+        for header, path in zip(fields, fields):
+            match = re.fullmatch(rb'badges/([a-z0-9_-]+)/([^/]+\.svg)', path)
+            if match:
+                changes.setdefault(match[1].decode('ascii'), []).append((match[2], header.split()[2]))
+        revisions[tag] = {key: numbers.setdefault(tuple(files), len(numbers))
+                          for key, files in changes.items()}
+    return revisions
 
 
 def build():
@@ -131,7 +118,7 @@ def build():
     data = dict(items=items, featured=FEATURED, styles=STYLES, colors=colors,
                 defaultColor=DEFAULT, rawRoot=RAW_ROOT,
                 versions=versions, indexes=indexes, notes=notes,
-                comparisons=compare_badges(items, indexes))
+                svgRevisions=svg_revisions(versions))
     payload = json.dumps(data, ensure_ascii=False, separators=(',', ':')).replace('<', r'\u003c')
     template = (WEB / 'index.html').read_text(encoding='utf-8')
     if template.count('@@CATALOG@@') != 1:

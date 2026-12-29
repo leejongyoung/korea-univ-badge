@@ -1,5 +1,6 @@
 import json
 from pathlib import Path
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -56,24 +57,31 @@ class ReleaseVersionsTests(unittest.TestCase):
             'date': '2026-12-29', 'items': ['배지 버전에 맞춰 SVG를 저장합니다. 사용법을 확인하세요.']})
         self.assertEqual(build_pages.changes(history, 'v1.2.1')['items'], [])
 
-    def test_badge_changes_use_id_and_count_each_badge_once(self):
-        before = {'old': 0, 'renamed': 1, 'image': 2, 'both': 3, 'same': 4}
-        after = {'image': 2, 'new': 5, 'both': 6, 'renamed': 7, 'same': 4}
-        diff = build_pages.badge_changes(before, after, {'old', 'new', 'image', 'both', 'alias'})
-        self.assertEqual(diff['added'], [5])
-        self.assertEqual(diff['removed'], [0])
-        self.assertEqual(diff['changed'], [
-            {'before': 2, 'after': 2, 'svg': True},
-            {'before': 3, 'after': 6, 'svg': True},
-            {'before': 1, 'after': 7, 'svg': False},
-        ])
+    def test_svg_comparison_recognizes_reverts_and_ignores_aliases(self):
+        root = self.source.parent
 
-    def test_first_catalog_and_unchanged_catalog(self):
-        rows = {'a': 2, 'b': 0}
-        self.assertEqual(build_pages.badge_changes({}, rows, set()),
-                         {'added': [2, 0], 'changed': [], 'removed': []})
-        self.assertEqual(build_pages.badge_changes(rows, rows, set()),
-                         {'added': [], 'changed': [], 'removed': []})
+        def git(*args):
+            return subprocess.check_output(['git', *args], cwd=root, text=True).strip()
+
+        git('init', '-q')
+        folder = root / 'badges' / 'sample-id'
+        folder.mkdir(parents=True)
+        alias = root / 'badges' / '한글'
+        alias.mkdir()
+        (folder / 'flat.svg').write_text('flat')
+        tags = ['v1.0.0', 'v1.1.0', 'v1.2.0', 'v1.3.0']
+        for tag, color in zip(tags, ['blue', 'red', 'blue', 'green']):
+            (folder / 'outline-navy.svg').write_text(color)
+            (alias / 'flat.svg').write_text(tag)
+            git('update-index', '--add', 'badges/sample-id/flat.svg',
+                'badges/sample-id/outline-navy.svg', 'badges/한글/flat.svg')
+            git('tag', tag, git('write-tree'))
+        with patch.object(build_pages, 'ROOT', root):
+            revisions = build_pages.svg_revisions(tags)
+        self.assertEqual(revisions[tags[0]], revisions[tags[2]])
+        self.assertNotEqual(revisions[tags[0]]['sample-id'], revisions[tags[1]]['sample-id'])
+        self.assertEqual(revisions[tags[3]], revisions['main'])
+        self.assertEqual(set(revisions[tags[0]]), {'sample-id'})
 
     def test_corrupt_remote_response_stops_build(self):
         self.source.write_text('[', encoding='utf-8')

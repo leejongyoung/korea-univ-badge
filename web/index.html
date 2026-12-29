@@ -6,8 +6,8 @@
   <meta name="description" content="대한민국 대학 SVG 배지를 검색하고 스타일과 색상을 골라 Markdown, HTML 또는 이미지 URL로 복사하세요.">
   <title>대학교 배지 찾기 · Korea Univ Badge</title>
   <link rel="icon" href="icon.svg">
-  <link rel="stylesheet" href="site.css?catalog=4">
-  <script defer src="app.js?catalog=4"></script>
+  <link rel="stylesheet" href="site.css?catalog=5">
+  <script defer src="app.js?catalog=5"></script>
 </head>
 <body>
   <a class="skip" href="#search">검색으로 건너뛰기</a>
@@ -44,13 +44,23 @@
           <ul id="changes-list"></ul>
           <p id="changes-empty" hidden></p>
           <section class="badge-diff" aria-labelledby="diff-title">
-            <h3 id="diff-title">배지 변동 <span id="diff-base"></span></h3>
-            <div class="diff-controls">
+            <div class="diff-heading">
+              <h3 id="diff-title">배지 변동 <span id="diff-base"></span></h3>
+              <button id="diff-reset">기본 비교</button>
+            </div>
+            <div class="diff-versions">
+              <label>기준 버전<select id="diff-from"><option value="" disabled>없음</option></select></label>
+              <button id="diff-swap" aria-label="기준 버전과 대상 버전 맞바꾸기" title="두 버전 맞바꾸기">
+                <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h16l-4-4M20 16H4l4 4"/></svg>
+              </button>
+              <label>대상 버전<select id="diff-to"></select></label>
+            </div>
+            <div class="diff-controls" aria-live="polite" aria-atomic="true">
               <button data-diff="added" aria-expanded="false" aria-controls="diff-list">추가 <strong></strong></button>
               <button data-diff="changed" aria-expanded="false" aria-controls="diff-list">변경 <strong></strong></button>
               <button data-diff="removed" aria-expanded="false" aria-controls="diff-list">삭제 <strong></strong></button>
             </div>
-            <p id="diff-empty" hidden>추가·변경·삭제된 배지가 없습니다.</p>
+            <p id="diff-empty" hidden></p>
             <ul id="diff-list" hidden></ul>
           </section>
           <div class="history-links">
