@@ -1,0 +1,19 @@
+name: Refresh Pages releases
+on:
+  workflow_dispatch:
+  release:
+    types: [released, edited, unpublished, deleted]
+
+permissions:
+  actions: write
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      # The github-pages environment only accepts deployments from main, not tags.
+      - name: main에서 최신 정식판 목록으로 Pages 재빌드
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api --method POST "repos/$GITHUB_REPOSITORY/actions/workflows/verify.yml/dispatches" -f ref=main

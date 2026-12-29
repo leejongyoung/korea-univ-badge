@@ -41,6 +41,7 @@ for (const select of [group, region]) {
   for (const value of [...values].sort()) select.add(new Option(value, value));
 }
 for (const name of catalog.styles) style.add(new Option(name, name));
+for (const tag of catalog.versions) version.add(new Option(`${tag} · 고정`, tag));
 for (const select of selects) {
   const value = params.get(select.id);
   if (Array.from(select.options).some(opt => opt.value === value)) select.value = value;

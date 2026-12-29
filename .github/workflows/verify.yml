@@ -5,6 +5,12 @@ on:
   workflow_dispatch:
 permissions:
   contents: read
+
+# Serialize the entire Pages build so an older release list cannot deploy last.
+concurrency:
+  group: verify-${{ github.ref == 'refs/heads/main' && 'pages' || github.run_id }}
+  cancel-in-progress: false
+
 jobs:
   verify:
     runs-on: ubuntu-latest
@@ -31,6 +37,13 @@ jobs:
       - run: python3 -m unittest discover -s tests -v
       - run: python3 scripts/generate.py --check
       - run: node --check web/app.js
+      - name: 공개 버전 목록 조회
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api --paginate --slurp "repos/$GITHUB_REPOSITORY/releases?per_page=100" > "$RUNNER_TEMP/releases.json"
+          echo "PAGES_RELEASES=$RUNNER_TEMP/releases.json" >> "$GITHUB_ENV"
       - run: python3 scripts/build_pages.py
       - name: Pages 게시 파일 준비
         if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
@@ -46,9 +59,6 @@ jobs:
     permissions:
       pages: write
       id-token: write
-    concurrency:
-      group: github-pages
-      cancel-in-progress: false
     environment:
       name: github-pages
       url: ${{ steps.publish.outputs.page_url }}

@@ -40,6 +40,21 @@ python3 -m http.server 8001 --bind 127.0.0.1 --directory _site
 
 저장소 관리자는 첫 게시 전에 **Settings → Pages → Build and deployment → Source → GitHub Actions**를 선택합니다. PR에서는 검증과 빌드만 합니다. `main`에 푸시하거나 **Actions → Verify badges → Run workflow**에서 `main`을 선택하면 검증 성공 후 `_site/`만 게시합니다. `_site/`는 커밋하지 않습니다.
 
+### 정식판 목록 갱신
+
+GitHub Release를 정식으로 게시하거나 수정·공개 취소·삭제하면 `main`에서 **Verify badges**를 다시 실행합니다. 공개된 `vMAJOR.MINOR.PATCH`만 높은 버전순으로 표시하며 초안, 사전 출시판, Release 없는 태그는 제외합니다. 목록 조회에 실패하면 기존 사이트를 유지합니다. 방문자 브라우저는 GitHub API를 호출하지 않습니다.
+
+로컬·PR 미리보기에는 `CHANGELOG.md`의 버전 제목을 사용합니다. 실제 게시 목록을 확인하려면 GitHub CLI로 다음을 실행하세요.
+
+```sh
+releases=$(mktemp)
+gh api --paginate --slurp 'repos/leejongyoung/korea-univ-badge/releases?per_page=100' > "$releases" &&
+  PAGES_RELEASES="$releases" python3 scripts/build_pages.py
+rm "$releases"
+```
+
+저장소의 `GITHUB_TOKEN`으로 만든 Release는 후속 이벤트가 발생하지 않을 수 있습니다. 이때는 **Verify badges → Run workflow → main**을 실행하세요.
+
 ## 제출 전 검사
 
 ```sh

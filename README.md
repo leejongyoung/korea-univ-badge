@@ -23,7 +23,9 @@
 
 [웹에서 배지 찾기](https://leejongyoung.github.io/korea-univ-badge/) · [로컬 실행과 Pages 게시 방법](CONTRIBUTING.md#웹-검색과-github-pages)
 
-분류와 지역으로 범위를 좁힌 다음 결과를 누르세요. **복사 버전**에서 `main`(최신, 기본값) 또는 [`v1.0.0`(첫 정식판 고정)](https://leejongyoung.github.io/korea-univ-badge/?version=v1.0.0)을 선택한 뒤 Markdown·HTML·URL을 복사하세요. 미리보기와 SVG 저장은 현재 사이트의 파일을 사용합니다.
+분류와 지역으로 범위를 좁힌 다음 결과를 누르세요. **복사 버전**에서 `main`(최신, 기본값) 또는 공개된 정식판을 선택한 뒤 Markdown·HTML·URL을 복사하세요. [첫 정식판으로 고정하기](https://leejongyoung.github.io/korea-univ-badge/?version=v1.0.0)
+
+새 정식판은 배포 후 `main` 아래에 높은 버전순으로 나타납니다. 미리보기와 SVG 저장은 현재 사이트의 파일을 사용합니다. 이전 버전을 고정할 때는 해당 버전에 배지가 있는지 확인하세요.
 
 `/`로 검색창에 이동하고, 휴대폰에서는 결과를 눌러 설정을 엽니다. 주소를 공유하면 검색 조건, 배지, 스타일, 색상, 복사 버전과 형식이 복원됩니다.
 
