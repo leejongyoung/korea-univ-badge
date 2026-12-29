@@ -6,8 +6,8 @@
   <meta name="description" content="대한민국 대학 SVG 배지를 검색하고 스타일과 색상을 골라 Markdown, HTML 또는 이미지 URL로 복사하세요.">
   <title>대학교 배지 찾기 · Korea Univ Badge</title>
   <link rel="icon" href="icon.svg">
-  <link rel="stylesheet" href="site.css?catalog=10">
-  <script defer src="app.js?catalog=10"></script>
+  <link rel="stylesheet" href="site.css?catalog=11">
+  <script defer src="app.js?catalog=11"></script>
 </head>
 <body>
   <a class="skip" href="#search">검색으로 건너뛰기</a>
@@ -62,7 +62,7 @@
             </div>
             <p id="diff-empty" hidden></p>
             <details id="diff-selected" hidden>
-              <summary>선택한 배지 비교 · 확대 / 전체 화면</summary>
+              <summary>선택한 배지 비교 · 깜빡임 / 전체 화면</summary>
               <div class="badge-pair"></div>
             </details>
             <ul id="diff-list" hidden></ul>
@@ -126,12 +126,22 @@
     <div class="pair-labels">
       <b></b>
       <div class="pair-actions">
-        <button type="button" disabled>슬라이더 비교</button>
+        <button type="button" class="slide-mode" disabled>슬라이더 비교</button>
+        <button type="button" class="blink-mode" disabled>깜빡임 비교</button>
         <button type="button" class="open-comparison" aria-haspopup="dialog" aria-controls="compare-screen">
           <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M9 4H4v5m11-5h5v5M4 15v5h5m11-5v5h-5"/></svg>전체 화면
         </button>
       </div>
       <b></b>
+    </div>
+    <div class="blink-controls" role="group" aria-label="깜빡임 비교" hidden>
+      <button type="button" class="blink-play">재생</button>
+      <button type="button" class="blink-step">직접 전환</button>
+      <label>간격<select>
+        <option value="500">0.5초</option>
+        <option value="1000" selected>1초</option>
+        <option value="2000">2초</option>
+      </select></label>
     </div>
     <div class="pair-zoom" role="group" hidden>
       <span>확대</span>

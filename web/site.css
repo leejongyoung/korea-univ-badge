@@ -84,13 +84,23 @@ h2 { font-size: 20px; font-weight: 730; line-height: 1.3; letter-spacing: -.035e
 .pair-labels { grid-template-columns: 1fr auto 1fr; gap: 4px }
 .pair-actions { display: flex; gap: 6px; justify-content: center }
 .badge-pair { container-type: inline-size }
-@container (max-width: 430px) {
+@container (max-width: 540px) {
   .pair-labels { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px }
   .pair-actions { grid-column: 1 / -1; grid-row: 1; flex-wrap: wrap }
 }
-.pair-labels button, .pair-zoom button { min-height: 36px; padding: 0 10px; border-radius: 9px; background: var(--paper); border: 1px solid var(--edge); color: var(--accent); font-weight: 650 }
+.pair-labels button, .pair-zoom button, .blink-controls button { min-height: 36px; padding: 0 10px; border-radius: 9px; background: var(--paper); border: 1px solid var(--edge); color: var(--accent); font-weight: 650 }
+.pair-labels b { padding: 4px 2px; border-radius: 7px }
+.pair-labels b[aria-current=true] { background: var(--accent); color: white; text-decoration: underline; text-underline-offset: 3px }
+.blink-controls { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px }
+.blink-controls label { display: flex; align-items: center; gap: 5px; color: var(--muted) }
+.blink-controls select { height: 36px; border-radius: 9px; font-size: inherit; padding-left: 8px }
+.blink-play { min-width: 78px }
+@container (max-width: 330px) {
+  .pair-actions button, .blink-controls button { padding-inline: 7px }
+  .pair-actions svg { display: none }
+}
 .pair-labels button:disabled { color: var(--muted); border-color: var(--line); cursor: default }
-.pair-labels button:hover:enabled, .pair-zoom [aria-pressed=true] { background: var(--accent); color: white }
+.pair-labels button:hover:enabled, .blink-controls button:hover, .pair-zoom [aria-pressed=true] { background: var(--accent); color: white }
 .pair-zoom { grid-column: 1 / -1; display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 4px; color: var(--muted); font-weight: 600 }
 .pair-zoom span { margin-right: 4px }
 .pair-zoom button { min-width: 44px; border-radius: 8px }
@@ -101,7 +111,8 @@ h2 { font-size: 20px; font-weight: 730; line-height: 1.3; letter-spacing: -.035e
 .badge-pair .preview { min-width: 0; min-height: 78px; height: auto; padding: 6px; color: var(--muted); grid-template-columns: minmax(0, 1fr) }
 .badge-pair .preview a { display: block; width: 100%; aspect-ratio: calc(var(--ratio) / var(--zoom)); overflow: clip }
 .badge-pair img, .image-diff canvas { display: block; width: calc(var(--share, 100%) * var(--zoom, 1)); margin-left: var(--offset, 0) }
-.pair-media.sliding { position: relative; grid-template-columns: minmax(0, 1fr); gap: 0; isolation: isolate }
+.pair-media.blinking, .pair-media.sliding { position: relative; grid-template-columns: minmax(0, 1fr); gap: 0; isolation: isolate }
+.pair-media.blinking .preview { padding: 12px 0; pointer-events: none }
 .pair-media.sliding .preview { grid-area: 1 / 1; height: auto; padding: 12px 0 42px; pointer-events: none }
 .pair-media.sliding .preview:first-child { clip-path: inset(0 calc(100% - var(--split)) 0 0) }
 .pair-media.sliding .preview:nth-child(2) { clip-path: inset(0 0 0 var(--split)) }
@@ -131,7 +142,7 @@ body:has(dialog[open]) { overflow: hidden }
 #screen-content { overflow: auto; overscroll-behavior: contain; flex: 1; padding: clamp(12px, 3vw, 40px); font-size: 14px }
 #screen-content .open-comparison { display: none }
 #screen-content .badge-pair { font-size: 15px; row-gap: 14px }
-#screen-content .pair-labels button, #screen-content .pair-zoom button { min-height: 42px }
+#screen-content .pair-labels button, #screen-content .pair-zoom button, #screen-content .blink-controls button { min-height: 42px }
 #screen-content .pair-zoom label { max-width: 520px }
 #screen-content .pair-heading { color: var(--muted); margin-bottom: 14px }
 #screen-content .pair-heading small, #screen-content .image-diff { font-size: 14px }

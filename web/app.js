@@ -229,8 +229,29 @@ function enableZoom(grid, item, file) {
   zoom(view.scale);
 }
 
-function enableSlider(grid, item, file) {
-  const button = grid.querySelector('.pair-labels button');
+const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+let playingBlink = null;
+
+function pauseBlinkIn(container) {
+  if (playingBlink && container.contains(playingBlink.grid)) playingBlink.pause();
+}
+
+reducedMotion.addEventListener('change', () => {
+  if (reducedMotion.matches) playingBlink?.pause();
+});
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) playingBlink?.pause();
+});
+$('#changes').addEventListener('toggle', event => {
+  if (!event.target.open) pauseBlinkIn(event.target);
+});
+
+function enableComparisonModes(grid, item, file) {
+  const slider = grid.querySelector('.slide-mode');
+  const blink = grid.querySelector('.blink-mode');
+  const controls = grid.querySelector('.blink-controls');
+  const playback = controls.querySelector('.blink-play');
+  const interval = controls.querySelector('select');
   const media = grid.querySelector('.pair-media');
   const wipe = media.querySelector('.wipe');
   const range = wipe.querySelector('input');
@@ -243,20 +264,68 @@ function enableSlider(grid, item, file) {
     media.style.setProperty('--split', `${position}%`);
     range.setAttribute('aria-valuetext', `${left.textContent} ${position}%, ${right.textContent} ${100 - position}%`);
   }
-  function setMode(active) {
-    button.textContent = active ? '나란히 보기' : '슬라이더 비교';
-    media.classList.toggle('sliding', active);
-    for (const frame of frames) frame.inert = active;
-    wipe.hidden = !active;
-    if (active) move();
-    else splitPositions.delete(item.id);
+  function showFrame(target) {
+    frames[0].hidden = target;
+    frames[1].hidden = !target;
+    left.setAttribute('aria-current', !target);
+    right.setAttribute('aria-current', target);
   }
-  button.disabled = false;
-  button.addEventListener('click', () => setMode(wipe.hidden));
+  function flip() {
+    showFrame(frames[1].hidden);
+  }
+  function play() {
+    // Only one badge should alternate, even in a long list of changes.
+    playingBlink?.pause();
+    const timer = setInterval(flip, Number(interval.value));
+    playback.textContent = '일시정지';
+    playingBlink = { grid, pause() {
+      clearInterval(timer);
+      playback.textContent = '재생';
+      playingBlink = null;
+    } };
+  }
+  function setMode(mode) {
+    pauseBlinkIn(grid);
+    const sliding = mode === 'slide';
+    const blinking = mode === 'blink';
+    slider.textContent = sliding ? '나란히 보기' : '슬라이더 비교';
+    blink.textContent = blinking ? '나란히 보기' : '깜빡임 비교';
+    media.classList.toggle('sliding', sliding);
+    media.classList.toggle('blinking', blinking);
+    for (const frame of frames) {
+      frame.inert = sliding || blinking;
+      frame.hidden = false;
+    }
+    wipe.hidden = !sliding;
+    controls.hidden = !blinking;
+    if (sliding) move();
+    else splitPositions.delete(item.id);
+    if (blinking) {
+      showFrame(false);
+      if (!reducedMotion.matches) play();
+    } else {
+      left.removeAttribute('aria-current');
+      right.removeAttribute('aria-current');
+    }
+  }
+  slider.disabled = blink.disabled = false;
+  slider.addEventListener('click', () => setMode(wipe.hidden ? 'slide' : 'side'));
+  blink.addEventListener('click', () => setMode(controls.hidden ? 'blink' : 'side'));
+  playback.addEventListener('click', () => {
+    if (playingBlink?.grid === grid) playingBlink.pause();
+    else play();
+  });
+  controls.querySelector('.blink-step').addEventListener('click', () => {
+    pauseBlinkIn(grid);
+    flip();
+  });
+  interval.addEventListener('change', () => {
+    if (playingBlink?.grid === grid) play();
+  });
   range.addEventListener('input', move);
   if (splitPositions.has(item.id)) {
     range.value = splitPositions.get(item.id);
-    setMode(true);
+    setMode('slide');
   }
 }
 
@@ -280,7 +349,7 @@ function prepareImages(grid, comparePixels, item, file) {
       image.style.setProperty('--share', `${100 * image.naturalWidth / width}%`);
     }
     enableZoom(grid, item, file);
-    enableSlider(grid, item, file);
+    enableComparisonModes(grid, item, file);
     let map;
     try {
       if (comparePixels) map = differenceMap(images[0], images[1]);
@@ -306,6 +375,7 @@ function prepareImages(grid, comparePixels, item, file) {
 }
 
 function openComparison(grid, name) {
+  if (playingBlink?.grid !== grid) playingBlink?.pause();
   const host = grid.parentElement;
   const content = $('#screen-content');
   const heading = host.querySelector('.pair-heading');
@@ -315,6 +385,7 @@ function openComparison(grid, name) {
   content.append(grid);
   $('#compare-title').textContent = `${name} · 배지 비교`;
   compareScreen.addEventListener('close', () => {
+    pauseBlinkIn(grid);
     host.append(...content.children);
     host.style.height = '';
     grid.querySelector('.open-comparison').focus();
@@ -356,6 +427,7 @@ function renderPair(grid, before, after, file) {
   const comparePixels = catalog.svgRevisions[from][before.id]?.[file] !== catalog.svgRevisions[to][after.id]?.[file];
   view.querySelector('.pair-media').prepend(pairImage(before, from, file, comparePixels),
     pairImage(after, to, file, comparePixels));
+  pauseBlinkIn(grid);
   grid.replaceChildren(view, badgeLink(before, from, after), badgeLink(after, to, before));
   prepareImages(grid, comparePixels, after, file);
   for (const [key, label] of Object.entries(infoLabels)) {
@@ -375,6 +447,7 @@ function showSelectedPair() {
   const index = available ? catalog.indexes[diffTo.value].find(i => catalog.items[i].id === selected.id) : undefined;
   diffSelected.hidden = index === undefined;
   if (diffSelected.hidden || !diffSelected.open) {
+    pauseBlinkIn(grid);
     grid.replaceChildren();
     return;
   }
@@ -423,6 +496,7 @@ function diffRow(kind, entry, ref, previous) {
 function showDiffList(kind) {
   for (const button of diffButtons) button.setAttribute('aria-expanded', button.dataset.diff === kind);
   diffList.hidden = !kind;
+  pauseBlinkIn(diffList);
   diffList.replaceChildren();
   if (!kind) return;
   const fragment = document.createDocumentFragment();
