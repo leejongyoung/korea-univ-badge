@@ -6,8 +6,11 @@ import json
 import re
 import sys
 import xml.etree.ElementTree as ET
+from functools import lru_cache
 from html import escape
 from pathlib import Path
+from unicodedata import normalize
+from urllib.parse import urlsplit
 
 ROOT = Path(__file__).resolve().parents[1]
 UNIVERSITIES = ROOT / "universities.json"
@@ -54,28 +57,25 @@ def load_universities():
     data = json.loads(UNIVERSITIES.read_text(encoding="utf-8"))
     if not isinstance(data, list) or not data:
         raise ValueError("universities.json must contain a nonempty list of universities")
-    ids = set()
-    names = set()
-    short_names = set()
+    aliases = {}
     for item in data:
         univ_id = item.get("id")
-        name = item.get("name")
-        short_name = item.get("short_name")
-        en_short = item.get("en_short")
-        brand_color = item.get("brand_color")
-        if not univ_id or not SLUG_PATTERN.fullmatch(univ_id):
+        if not isinstance(univ_id, str) or not SLUG_PATTERN.fullmatch(univ_id):
             raise ValueError(f"invalid university id: {univ_id!r}")
-        if not name or not en_short or not short_name or not brand_color:
-            raise ValueError(f"university missing required fields: {item!r}")
-        if univ_id in ids:
-            raise ValueError(f"duplicate university id: {univ_id}")
-        if name in names:
-            raise ValueError(f"duplicate university name: {name}")
-        if short_name in short_names:
-            raise ValueError(f"duplicate university short_name: {short_name}")
-        ids.add(univ_id)
-        names.add(name)
-        short_names.add(short_name)
+        for key in ("name", "short_name", "en_name", "en_short", "type", "region", "homepage", "logo"):
+            value = item.get(key)
+            if not isinstance(value, str) or not value.strip() or value != value.strip() or not value.isprintable():
+                raise ValueError(f"{univ_id}: invalid {key}")
+        url = urlsplit(item["homepage"])
+        if url.scheme != "https" or not url.hostname or " " in item["homepage"]:
+            raise ValueError(f"{univ_id}: invalid homepage")
+        if not re.fullmatch(r"#[0-9a-fA-F]{6}", item.get("brand_color", "")):
+            raise ValueError(f"{univ_id}: invalid brand_color")
+        for alias in (univ_id, item["name"], item["short_name"]):
+            key = normalize("NFC", alias).casefold()
+            if key in ("..", ".") or "/" in key or "\\" in key or key in aliases:
+                raise ValueError(f"{univ_id}: unsafe or duplicate badge path {alias!r} (owner: {aliases.get(key)})")
+            aliases[key] = univ_id
     return data
 
 
@@ -118,14 +118,20 @@ def is_korean(text):
     return any(ord(c) >= 128 for c in text)
 
 
+@lru_cache(maxsize=256)
+def white_contrast(color):
+    """WCAG contrast of white text against a solid sRGB background."""
+    channels = (int(color[i:i + 2], 16) / 255 for i in (1, 3, 5))
+    linear = (c / 12.92 if c <= 0.04045 else ((c + 0.055) / 1.055) ** 2.4 for c in channels)
+    luminance = sum(c * w for c, w in zip(linear, (0.2126, 0.7152, 0.0722)))
+    return 1.05 / (luminance + 0.05)
+
+
 def render_badge(label_text, message_text, style, logo_key, logos, color_theme="brand", custom_colors=None, brand_color="#003876"):
     if style not in STYLES:
         raise ValueError(f"unsupported badge style: {style!r}")
     if logo_key not in logos:
-        # Fallback to univ if specific logo doesn't exist
-        logo_key = "univ" if "univ" in logos else logo_key
-        if logo_key not in logos:
-            raise ValueError(f"unsupported logo key: {logo_key!r}")
+        raise ValueError(f"unsupported logo key: {logo_key!r}")
 
     prominent = style == "for-the-badge"
     outlined = style == "outline"
@@ -200,6 +206,16 @@ def render_badge(label_text, message_text, style, logo_key, logos, color_theme="
         version_color = raw_ver_col
         stroke_color = raw_strk_col if (prominent or style == "flat-square") else "#d0d7de"
 
+    # Keep the brand fill/stroke; don't put white on a bright brand or
+    # bright text on white. Keep the plastic gradient off black text.
+    gloss_width = width
+    if color_theme == "brand" and raw_msg_col == brand_color and white_contrast(brand_color) < 4.5:
+        if outlined:
+            version_color = raw_txt_col
+        elif raw_ver_col == "#ffffff":
+            version_color = "#000000"
+            gloss_width = label_width
+
     font_size_label = 11 if (prominent or is_ko_label) else 12
     font_size_msg = 11 if (prominent or is_ko_msg) else 12
     baseline = height / 2 + (4 if prominent else 4)
@@ -220,7 +236,7 @@ def render_badge(label_text, message_text, style, logo_key, logos, color_theme="
         f'<stop offset=".9" stop-color="#000" stop-opacity=".3"/>'
         f'<stop offset="1" stop-color="#000" stop-opacity=".5"/>'
         f'</linearGradient></defs>\n'
-        f'<rect width="{width}" height="{height}" rx="{radius}" fill="url(#gloss)"/>\n'
+        f'<rect width="{gloss_width}" height="{height}" rx="{radius}" fill="url(#gloss)"/>\n'
     ) if glossy else ""
 
     return f'''<svg xmlns="http://www.w3.org/2000/svg" width="{width}" height="{height}" viewBox="0 0 {width} {height}" role="img" aria-label="{escape(aria_label, quote=True)}">
@@ -247,8 +263,8 @@ def build_expected_badges(universities, logos):
         name = univ["name"]
         short_name = univ["short_name"]
         en_short = univ["en_short"]
-        univ_logo = univ.get("logo", "univ")
-        brand_color = univ.get("brand_color", "#003876")
+        univ_logo = univ["logo"]
+        brand_color = univ["brand_color"]
 
         for style in STYLES:
             # 1. 기본 배지 (대학 공식 상징색 brand 테마)
@@ -328,13 +344,13 @@ def main():
             print(f"Error: university {args.univ!r} not found", file=sys.stderr)
             return 1
         univ = matched[0]
-        brand_color = univ.get("brand_color", "#003876")
+        brand_color = univ["brand_color"]
         color_theme, custom_cols = resolve_cli_colors(args.color, args.label_color, args.text_color, brand_color)
         svg = render_badge(
             univ["name"],
             univ["en_short"],
             args.style,
-            univ.get("logo", "univ"),
+            univ["logo"],
             logos,
             color_theme=color_theme,
             custom_colors=custom_cols,
@@ -373,6 +389,8 @@ def main():
             curr = curr.parent
 
     for path, content in expected.items():
+        if path.is_file() and path.read_text(encoding="utf-8") == content:
+            continue
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(content, encoding="utf-8")
 

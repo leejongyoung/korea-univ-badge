@@ -1533,7 +1533,7 @@
     "region": "인천",
     "brand_color": "#004b87",
     "homepage": "https://www.itc.ac.kr",
-    "logo": "inha"
+    "logo": "univ"
   },
   {
     "id": "mjc",
@@ -1677,7 +1677,7 @@
     "region": "서울",
     "brand_color": "#0e4194",
     "homepage": "https://www.hywoman.ac.kr",
-    "logo": "hanyang"
+    "logo": "univ"
   },
   {
     "id": "baewha",
@@ -1833,7 +1833,7 @@
     "region": "대구",
     "brand_color": "#00356b",
     "homepage": "https://www.ync.ac.kr",
-    "logo": "yu"
+    "logo": "univ"
   },
   {
     "id": "dhc",
@@ -1941,7 +1941,7 @@
     "region": "전북",
     "brand_color": "#00693e",
     "homepage": "https://www.wu.ac.kr",
-    "logo": "wku"
+    "logo": "univ"
   },
   {
     "id": "af",
@@ -2001,7 +2001,7 @@
     "region": "강원",
     "brand_color": "#004ea2",
     "homepage": "https://www.gw.ac.kr",
-    "logo": "kangwon"
+    "logo": "univ"
   },
   {
     "id": "gc",

@@ -1,325 +1,141 @@
 #!/usr/bin/env python3
-"""Generate catalog markdown documents in docs/."""
+"""universities.json에서 유형별 배지 카탈로그를 생성하거나 검사합니다."""
 
+import argparse
 import json
+import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 DOCS_DIR = ROOT / "docs"
-DOCS_DIR.mkdir(parents=True, exist_ok=True)
 
-data = json.loads((ROOT / "universities.json").read_text(encoding="utf-8"))
-
-# 공통 심벌(univ.svg)을 쓰는 항목은 해당 대학의 공식 엠블럼이 아니므로 이름 옆에 † 로 표시한다.
-COMMON_SYMBOL_MARK = " †"
-LEGEND = (
-    "† 표시는 해당 대학의 공식 엠블럼이 아니라 **공통 대학 심벌(학사모·책 도형)** 을 쓰는 배지입니다. "
-    "대학명과 대표 상징색은 제공하지만 로고의 출처·공식성은 확인되지 않은 상태입니다."
-)
-
-
-def mark(u):
-    return COMMON_SYMBOL_MARK if u.get("logo", "univ") == "univ" else ""
+# Each source type belongs to exactly one catalog, regardless of school name.
+CATALOGS = {
+    "national-univ.md": ("국공립대", ("거점국립대", "국공립대", "공립대")),
+    "tech-institutes.md": ("과학기술특성화대학·특수목적대학", ("과학기술특성화대학", "특별법국립")),
+    "education-univ.md": ("교육대학", ("교육대학",)),
+    "private-univ.md": ("사립대", ("사립대",)),
+    "vocational-colleges.md": ("전문대학·기능대학", ("전문대학", "기능대학")),
+}
 
 
-def write_doc(filename, lines):
-    body = "\n".join(lines) + "\n"
-    if COMMON_SYMBOL_MARK in body:
-        body += "\n" + LEGEND + "\n"
-    (DOCS_DIR / filename).write_text(body, encoding="utf-8")
+def private_regions(records):
+    groups = {"서울": [], "경기·인천": [], "그 외 지역": []}
+    for record in records:
+        region = record["region"]
+        if region == "서울":
+            groups["서울"].append(record)
+        elif region in ("경기", "인천"):
+            groups["경기·인천"].append(record)
+        else:
+            groups["그 외 지역"].append(record)
+    return groups
 
 
-# 1. docs/national-univ.md (거점국립대 및 국공립대)
-national_list = [u for u in data if u["type"] in ("거점국립대", "국공립대", "공립대") and u["type"] != "전문대학"]
-
-nat_doc = [
-    "# 대한민국 국공립대학교 배지 카탈로그 (National & Public Universities)",
-    "",
-    "전국 10대 거점국립대학교 및 주요 국공립·공립 대학교를 위한 배지 목록입니다.",
-    "",
-    "## 1. 거점국립대학교 (Flagship National Universities)",
-    "",
-    "| 대학명 | 약칭 | 권역 | 대표 상징색 | Flat 배지 (학교 공식 상징색) | Flat-Square 배지 | For-the-badge | 홈페이지 |",
-    "| :--- | :---: | :---: | :---: | :--- | :--- | :--- | :--- |",
-]
-
-for u in national_list:
-    if u["type"] == "거점국립대":
-        uid = u["id"]
-        name = u["name"]
-        en_short = u["en_short"]
-        reg = u["region"]
-        col = u["brand_color"]
-        hp = u["homepage"]
-        nat_doc.append(
-            f"| **{name}**{mark(u)} | `{en_short}` | {reg} | `{col}` | "
-            f"![{uid} flat](../badges/{uid}/flat.svg) | "
-            f"![{uid} square](../badges/{uid}/flat-square.svg) | "
-            f"![{uid} ftb](../badges/{uid}/for-the-badge.svg) | "
-            f"[{name}]({hp}) |"
-        )
-
-nat_doc.extend([
-    "",
-    "---",
-    "",
-    "## 2. 주요 국공립대학교 (Public Universities)",
-    "",
-    "| 대학명 | 약칭 | 권역 | 대표 상징색 | Flat 배지 (학교 공식 상징색) | Flat-Square 배지 | Outline 배지 | 홈페이지 |",
-    "| :--- | :---: | :---: | :---: | :--- | :--- | :--- | :--- |",
-])
-
-for u in national_list:
-    if u["type"] in ("국공립대", "공립대"):
-        uid = u["id"]
-        name = u["name"]
-        en_short = u["en_short"]
-        reg = u["region"]
-        col = u["brand_color"]
-        hp = u["homepage"]
-        nat_doc.append(
-            f"| **{name}**{mark(u)} | `{en_short}` | {reg} | `{col}` | "
-            f"![{uid} flat](../badges/{uid}/flat.svg) | "
-            f"![{uid} square](../badges/{uid}/flat-square.svg) | "
-            f"![{uid} outline](../badges/{uid}/outline.svg) | "
-            f"[{name}]({hp}) |"
-        )
-
-write_doc("national-univ.md", nat_doc)
-print("Generated docs/national-univ.md")
+def row(record, styles):
+    name = record["name"]
+    university_id = record["id"]
+    abbr = record["en_short"]
+    key = record.get("logo", "univ")
+    common = key == "univ"
+    symbol = "공통" if common else "개별"
+    columns = [
+        f"**{name}**" + (" †" if common else ""),
+        f"`{abbr}`",
+        record["region"],
+        f"{symbol} [`{key}`](../assets/logos/{key}.svg)",
+        f"`{record['brand_color']}`",
+    ]
+    for style in styles:
+        alt = f"{name} {abbr} {style} 배지"
+        columns.append(f"![{alt}](../badges/{university_id}/{style}.svg)")
+    columns.append(f"[{name}]({record['homepage']})")
+    return "| " + " | ".join(columns) + " |"
 
 
-# 2. docs/tech-institutes.md (과기원 및 특수목적대학)
-tech_special_list = [u for u in data if u["type"] in ("과학기술특성화대학", "특별법국립") and u["type"] != "전문대학"]
-
-tech_doc = [
-    "# 대한민국 과학기술특성화대학 및 특수목적대학 배지 카탈로그",
-    "",
-    "KAIST, POSTECH 등 연구중심 과학기술특성화대학과 사관학교, 경찰대, 한예종 등 특별법 국립대학 배지 모음입니다.",
-    "",
-    "## 1. 과학기술특성화대학 (Science & Technology Institutes)",
-    "",
-    "| 대학명 | 약칭 | 권역 | 상징색 | Flat 배지 | Flat-Square 배지 | For-the-badge | 홈페이지 |",
-    "| :--- | :---: | :---: | :---: | :--- | :--- | :--- | :--- |",
-]
-
-for u in tech_special_list:
-    if u["type"] == "과학기술특성화대학":
-        uid = u["id"]
-        name = u["name"]
-        en_short = u["en_short"]
-        reg = u["region"]
-        col = u["brand_color"]
-        hp = u["homepage"]
-        tech_doc.append(
-            f"| **{name}**{mark(u)} | `{en_short}` | {reg} | `{col}` | "
-            f"![{uid} flat](../badges/{uid}/flat.svg) | "
-            f"![{uid} square](../badges/{uid}/flat-square.svg) | "
-            f"![{uid} ftb](../badges/{uid}/for-the-badge.svg) | "
-            f"[{name}]({hp}) |"
-        )
-
-tech_doc.extend([
-    "",
-    "---",
-    "",
-    "## 2. 특수목적 국립대학 및 사관학교 (Special Purpose Academies)",
-    "",
-    "| 대학명 | 약칭 | 권역 | 상징색 | Flat 배지 | Flat-Square 배지 | Outline 배지 | 홈페이지 |",
-    "| :--- | :---: | :---: | :---: | :--- | :--- | :--- | :--- |",
-])
-
-for u in tech_special_list:
-    if u["type"] == "특별법국립":
-        uid = u["id"]
-        name = u["name"]
-        en_short = u["en_short"]
-        reg = u["region"]
-        col = u["brand_color"]
-        hp = u["homepage"]
-        tech_doc.append(
-            f"| **{name}**{mark(u)} | `{en_short}` | {reg} | `{col}` | "
-            f"![{uid} flat](../badges/{uid}/flat.svg) | "
-            f"![{uid} square](../badges/{uid}/flat-square.svg) | "
-            f"![{uid} outline](../badges/{uid}/outline.svg) | "
-            f"[{name}]({hp}) |"
-        )
-
-write_doc("tech-institutes.md", tech_doc)
-print("Generated docs/tech-institutes.md")
+def render(title, groups):
+    total = sum(map(len, groups.values()))
+    common = sum(r.get("logo", "univ") == "univ" for group in groups.values() for r in group)
+    lines = [
+        f"# {title} 배지 카탈로그",
+        "",
+        "[사용 안내](../README.md) · [전체 배지 색인](index.md)",
+        "",
+        f"등록 항목 **{total}개** · 공통 심벌 {common}개 · 개별 심벌 {total - common}개",
+        "",
+        "[등록 데이터](../universities.json)의 유형에 따라 분류한 목록으로, 학위 과정이나 현재 운영 여부를 나타내지 않습니다.",
+    ]
+    if "공립대" in groups or "전문대학" in groups:
+        lines.append("유형이 `공립대`인 도립대학은 [국공립대 목록](national-univ.md#공립대)에 있습니다.")
+    lines.extend([
+        "",
+        "**공통(†)** 은 공통 대학 심벌(`univ`), **개별**은 그 외 심벌 파일을 사용합니다. "
+        "개별 심벌도 여러 항목에서 공유하거나 직접 그린 합성 도형일 수 있습니다. "
+        "이 분류는 대학의 공식 로고·색상이나 배지 승인을 뜻하지 않습니다.",
+    ])
+    for heading, group in groups.items():
+        if not group:
+            continue
+        third = "for-the-badge" if heading in ("거점국립대", "과학기술특성화대학", "서울", "전문대학") else "outline"
+        styles = ("flat", "flat-square", third)
+        lines.extend([
+            "",
+            f"## {heading}",
+            "",
+            f"{len(group)}개 항목",
+            "",
+            f"| 대학명 | 영문 약칭 | 지역 | 심벌 | 배지 색상 | flat | flat-square | {third} | 홈페이지 |",
+            "| :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |",
+        ])
+        lines.extend(row(record, styles) for record in group)
+    return "\n".join(lines) + "\n"
 
 
-# 3. docs/education-univ.md (전국 10개 교육대학교)
-edu_list = [u for u in data if u["type"] == "교육대학"]
-
-edu_doc = [
-    "# 대한민국 교육대학교 배지 카탈로그 (Universities of Education)",
-    "",
-    "초등교원 양성을 담당하는 전국 10개 교육대학교의 공식 배지 모음입니다.",
-    "",
-    "| 대학교명 | 약칭 | 권역 | 대표 상징색 | Flat 배지 (학교 공식 상징색) | Flat-Square 배지 | Outline 배지 | 공식 홈페이지 |",
-    "| :--- | :---: | :---: | :---: | :--- | :--- | :--- | :--- |",
-]
-
-for u in edu_list:
-    uid = u["id"]
-    name = u["name"]
-    en_short = u["en_short"]
-    reg = u["region"]
-    col = u["brand_color"]
-    hp = u["homepage"]
-    edu_doc.append(
-        f"| **{name}**{mark(u)} | `{en_short}` | {reg} | `{col}` | "
-        f"![{uid} flat](../badges/{uid}/flat.svg) | "
-        f"![{uid} square](../badges/{uid}/flat-square.svg) | "
-        f"![{uid} outline](../badges/{uid}/outline.svg) | "
-        f"[{name}]({hp}) |"
-    )
-
-write_doc("education-univ.md", edu_doc)
-print("Generated docs/education-univ.md")
+def build_docs(records):
+    by_type = {}
+    for _, types in CATALOGS.values():
+        for kind in types:
+            if kind in by_type:
+                raise ValueError(f"중복된 카탈로그 유형: {kind}")
+            by_type[kind] = []
+    for record in records:
+        kind = record["type"]
+        if kind not in by_type:
+            raise ValueError(f"카탈로그에 없는 유형: {kind} ({record['id']})")
+        by_type[kind].append(record)
+    docs = {}
+    for filename, (title, types) in CATALOGS.items():
+        groups = {kind: by_type[kind] for kind in types}
+        if types == ("사립대",):
+            groups = private_regions(by_type["사립대"])
+        docs[filename] = render(title, groups)
+    return docs
 
 
-# 4. docs/private-univ.md (전국 주요 4년제 사립대학교)
-priv_list = [u for u in data if u["type"] == "사립대"]
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--check", action="store_true", help="파일을 쓰지 않고 누락과 변경 사항을 검사합니다.")
+    args = parser.parse_args()
+    try:
+        docs = build_docs(json.loads((ROOT / "universities.json").read_text(encoding="utf-8")))
+    except (KeyError, ValueError) as error:
+        parser.error(str(error))
 
-priv_doc = [
-    "# 대한민국 사립대학교 배지 카탈로그 (Private Universities)",
-    "",
-    "서울, 수도권 및 전국 각 권역을 대표하는 주요 4년제 사립대학교 배지 목록입니다.",
-    "",
-    "## 1. 서울권 주요 사립대학교",
-    "",
-    "| 대학명 | 약칭 | 상징색 | Flat 배지 (학교 공식 상징색) | Flat-Square 배지 | For-the-badge | 홈페이지 |",
-    "| :--- | :---: | :---: | :--- | :--- | :--- | :--- |",
-]
-
-for u in priv_list:
-    if u["region"] == "서울":
-        uid = u["id"]
-        name = u["name"]
-        en_short = u["en_short"]
-        col = u["brand_color"]
-        hp = u["homepage"]
-        priv_doc.append(
-            f"| **{name}**{mark(u)} | `{en_short}` | `{col}` | "
-            f"![{uid} flat](../badges/{uid}/flat.svg) | "
-            f"![{uid} square](../badges/{uid}/flat-square.svg) | "
-            f"![{uid} ftb](../badges/{uid}/for-the-badge.svg) | "
-            f"[{name}]({hp}) |"
-        )
-
-priv_doc.extend([
-    "",
-    "---",
-    "",
-    "## 2. 경기 / 인천(수도권) 주요 사립대학교",
-    "",
-    "| 대학명 | 약칭 | 권역 | 상징색 | Flat 배지 | Flat-Square 배지 | Outline 배지 | 홈페이지 |",
-    "| :--- | :---: | :---: | :---: | :--- | :--- | :--- | :--- |",
-])
-
-for u in priv_list:
-    if u["region"] in ("경기", "인천"):
-        uid = u["id"]
-        name = u["name"]
-        en_short = u["en_short"]
-        reg = u["region"]
-        col = u["brand_color"]
-        hp = u["homepage"]
-        priv_doc.append(
-            f"| **{name}**{mark(u)} | `{en_short}` | {reg} | `{col}` | "
-            f"![{uid} flat](../badges/{uid}/flat.svg) | "
-            f"![{uid} square](../badges/{uid}/flat-square.svg) | "
-            f"![{uid} outline](../badges/{uid}/outline.svg) | "
-            f"[{name}]({hp}) |"
-        )
-
-priv_doc.extend([
-    "",
-    "---",
-    "",
-    "## 3. 지방(충청/호남/영남/강원) 주요 사립대학교",
-    "",
-    "| 대학명 | 약칭 | 권역 | 상징색 | Flat 배지 | Flat-Square 배지 | Outline 배지 | 홈페이지 |",
-    "| :--- | :---: | :---: | :---: | :--- | :--- | :--- | :--- |",
-])
-
-for u in priv_list:
-    if u["region"] not in ("서울", "경기", "인천"):
-        uid = u["id"]
-        name = u["name"]
-        en_short = u["en_short"]
-        reg = u["region"]
-        col = u["brand_color"]
-        hp = u["homepage"]
-        priv_doc.append(
-            f"| **{name}**{mark(u)} | `{en_short}` | {reg} | `{col}` | "
-            f"![{uid} flat](../badges/{uid}/flat.svg) | "
-            f"![{uid} square](../badges/{uid}/flat-square.svg) | "
-            f"![{uid} outline](../badges/{uid}/outline.svg) | "
-            f"[{name}]({hp}) |"
-        )
-
-write_doc("private-univ.md", priv_doc)
-print("Generated docs/private-univ.md")
+    if not args.check:
+        DOCS_DIR.mkdir(parents=True, exist_ok=True)
+    stale = False
+    for filename, body in docs.items():
+        path = DOCS_DIR / filename
+        content = body.encode("utf-8")
+        if path.is_file() and path.read_bytes() == content:
+            continue
+        if args.check:
+            print(f"카탈로그 갱신 필요: docs/{filename}", file=sys.stderr)
+            stale = True
+        else:
+            path.write_bytes(content)
+    return int(stale)
 
 
-# 5. docs/vocational-colleges.md (전국 주요 전문대학교)
-vocational_list = [u for u in data if u["type"] in ("전문대학", "기능대학") or (u["type"] == "공립대" and "대학" in u["name"] and "대학교" not in u["name"])]
-
-voc_doc = [
-    "# 대한민국 전문대학교 배지 카탈로그 (Vocational Colleges & Junior Colleges)",
-    "",
-    "실무 중심 교육을 선도하는 전국 주요 전문대학교, 기능대학 및 도립대학 배지 목록입니다.",
-    "",
-    "## 1. 수도권(서울·경기·인천) 주요 전문대학교",
-    "",
-    "| 대학명 | 약칭 | 권역 | 상징색 | Flat 배지 | Flat-Square 배지 | For-the-badge | 홈페이지 |",
-    "| :--- | :---: | :---: | :---: | :--- | :--- | :--- | :--- |",
-]
-
-for u in vocational_list:
-    if u["region"] in ("서울", "경기", "인천"):
-        uid = u["id"]
-        name = u["name"]
-        en_short = u["en_short"]
-        reg = u["region"]
-        col = u["brand_color"]
-        hp = u["homepage"]
-        voc_doc.append(
-            f"| **{name}**{mark(u)} | `{en_short}` | {reg} | `{col}` | "
-            f"![{uid} flat](../badges/{uid}/flat.svg) | "
-            f"![{uid} square](../badges/{uid}/flat-square.svg) | "
-            f"![{uid} ftb](../badges/{uid}/for-the-badge.svg) | "
-            f"[{name}]({hp}) |"
-        )
-
-voc_doc.extend([
-    "",
-    "---",
-    "",
-    "## 2. 지방(충청·호남·영남·강원) 주요 전문대학교 및 도립대학",
-    "",
-    "| 대학명 | 약칭 | 권역 | 상징색 | Flat 배지 | Flat-Square 배지 | Outline 배지 | 홈페이지 |",
-    "| :--- | :---: | :---: | :---: | :--- | :--- | :--- | :--- |",
-])
-
-for u in vocational_list:
-    if u["region"] not in ("서울", "경기", "인천"):
-        uid = u["id"]
-        name = u["name"]
-        en_short = u["en_short"]
-        reg = u["region"]
-        col = u["brand_color"]
-        hp = u["homepage"]
-        voc_doc.append(
-            f"| **{name}**{mark(u)} | `{en_short}` | {reg} | `{col}` | "
-            f"![{uid} flat](../badges/{uid}/flat.svg) | "
-            f"![{uid} square](../badges/{uid}/flat-square.svg) | "
-            f"![{uid} outline](../badges/{uid}/outline.svg) | "
-            f"[{name}]({hp}) |"
-        )
-
-write_doc("vocational-colleges.md", voc_doc)
-print("Generated docs/vocational-colleges.md")
+if __name__ == "__main__":
+    raise SystemExit(main())

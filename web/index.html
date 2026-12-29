@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="대한민국 대학 SVG 배지를 검색하고 스타일과 색상을 골라 Markdown, HTML 또는 이미지 URL로 복사하세요.">
+  <title>대학교 배지 찾기 · Korea Univ Badge</title>
+  <link rel="icon" href="icon.svg">
+  <link rel="stylesheet" href="site.css">
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <a class="skip" href="#search">검색으로 건너뛰기</a>
+  <header><div class="wrap bar">
+    <a class="brand" href="./"><img src="icon.svg" alt="" width="31" height="31">Korea Univ Badge</a>
+    <nav aria-label="관련 문서">
+      <a href="https://github.com/leejongyoung/korea-univ-badge#readme">사용법</a>
+      <a href="https://github.com/leejongyoung/korea-univ-badge">GitHub <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></svg></a>
+    </nav>
+  </div></header>
+  <main>
+    <section class="hero" aria-labelledby="title"><div class="wrap">
+      <h1 id="title">대학교 배지 찾기</h1>
+      <p>학교를 선택하고 스타일을 바꿔 README에 붙여 넣으세요.</p>
+      <div class="filters" role="search" aria-label="학교 검색">
+        <label class="query"><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="7.5"/><path d="m16 16 5 5"/></svg>
+          <input id="search" type="search" aria-label="학교명, 약칭 또는 ID 검색" placeholder="학교명, 약칭 또는 ID 검색" autocomplete="off" spellcheck="false" maxlength="100">
+          <kbd aria-hidden="true">/</kbd>
+        </label>
+        <select id="group" aria-label="분류"><option value="">전체 분류</option></select>
+        <select id="region" aria-label="지역"><option value="">전체 지역</option></select>
+      </div>
+    </div></section>
+    <div class="wrap workspace">
+      <section aria-labelledby="results-title" class="results">
+        <div class="heading">
+          <h2 id="results-title">검색 결과 <span id="count" role="status"></span></h2>
+          <select id="sort" aria-label="정렬 순서"><option value="featured">추천순</option><option value="name">가나다순</option></select>
+        </div>
+        <noscript>검색과 복사에는 JavaScript가 필요합니다. <a href="https://github.com/leejongyoung/korea-univ-badge/blob/main/docs/index.md">전체 목록 열기</a></noscript>
+        <ul id="results"></ul>
+        <div id="empty" hidden><h3>일치하는 배지가 없습니다</h3><p>검색어를 줄이거나 필터를 바꿔 보세요.</p><button id="reset">검색 초기화</button></div>
+        <button id="more" hidden>더 보기 <svg aria-hidden="true" viewBox="0 0 24 24"><path d="m5 9 7 7 7-7"/></svg></button>
+      </section>
+      <div id="aside">
+        <section id="editor" aria-labelledby="selected" hidden>
+          <div class="heading">
+            <h2 id="selected"></h2>
+            <a id="download" download aria-label="SVG 다운로드"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg> SVG</a>
+            <button id="close" aria-label="배지 설정 닫기"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 5l14 14M19 5 5 19"/></svg></button>
+          </div>
+          <div class="preview"><img id="preview" alt=""><span id="failure" role="alert" hidden>이미지를 불러오지 못했습니다.</span></div>
+          <p id="details"></p>
+          <div class="options"><label for="style">스타일</label><select id="style"></select></div>
+          <fieldset><legend>색상 <span id="color-name"></span></legend><div id="colors"></div></fieldset>
+          <div class="formats" role="group" aria-label="복사 형식">
+            <button data-format="markdown">Markdown</button><button data-format="html">HTML</button><button data-format="url">URL</button>
+          </div>
+          <textarea id="code" rows="3" readonly aria-label="삽입 코드" spellcheck="false"></textarea>
+          <button id="copy"><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"/></svg><span>코드 복사</span></button>
+          <p role="status" id="feedback"></p>
+          <p class="rights">공식 인증 배지가 아닙니다. <a href="https://github.com/leejongyoung/korea-univ-badge/blob/main/CONTRIBUTING.md#심벌과-이용-조건">심벌 이용 조건 확인</a></p>
+        </section>
+      </div>
+    </div>
+    <dialog aria-label="배지 설정"></dialog>
+  </main>
+  <footer class="wrap">Korea Univ Badge <a href="https://github.com/leejongyoung/korea-univ-badge/issues">누락·오류 제보</a></footer>
+  <template id="row"><li><button class="row"><span class="identity"><strong></strong><small></small></span><img alt="" loading="lazy"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></svg></button></li></template>
+  <script type="application/json" id="catalog">@@CATALOG@@</script>
+</body>
+</html>

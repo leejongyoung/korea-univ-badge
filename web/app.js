@@ -1,0 +1,217 @@
+'use strict';
+
+const $ = selector => document.querySelector(selector);
+const catalog = JSON.parse($('#catalog').textContent);
+const compact = matchMedia('(max-width: 800px)');
+const search = $('#search');
+const group = $('#group');
+const region = $('#region');
+const sort = $('#sort');
+const list = $('#results');
+const editor = $('#editor');
+const dialog = $('dialog');
+const style = $('#style');
+const preview = $('#preview');
+const code = $('#code');
+const feedback = $('#feedback');
+const pageSize = 12;
+const params = new URLSearchParams(location.search);
+const formats = Array.from(document.querySelectorAll('[data-format]'));
+const colorNames = { brand: '학교 기본색', blue: '블루', navy: '네이비', black: '블랙', green: '그린', red: '레드', gray: '그레이' };
+let color = Object.hasOwn(catalog.colors, params.get('color')) ? params.get('color') : catalog.defaultColor;
+let format = formats.find(b => b.dataset.format === params.get('format'))?.dataset.format || 'markdown';
+let selected;
+let matches;
+let copyTimer;
+
+function normalize(value) {
+  return value.normalize('NFC').toLowerCase();
+}
+
+const ranks = new Map(catalog.featured.map((id, i) => [id, i]));
+for (const item of catalog.items) {
+  item.search = normalize([item.name, item.id, item.short, item.abbr, item.en, item.kind,
+    item.region, item.group, item.symbol].join(' '));
+  item.rank = ranks.get(item.id) ?? ranks.size;
+}
+for (const select of [group, region]) {
+  const values = new Set(catalog.items.map(item => item[select.id]).filter(Boolean));
+  for (const value of [...values].sort()) select.add(new Option(value, value));
+}
+for (const name of catalog.styles) style.add(new Option(name, name));
+for (const select of [group, region, sort, style]) {
+  const value = params.get(select.id);
+  if (Array.from(select.options).some(opt => opt.value === value)) select.value = value;
+}
+search.value = (params.get('q') || '').slice(0, search.maxLength);
+
+function saveSelection() {
+  const next = new URLSearchParams();
+  if (search.value) next.set('q', search.value);
+  for (const select of [group, region, sort, style]) {
+    if (select.selectedIndex > 0) next.set(select.id, select.value);
+  }
+  if (selected && selected !== matches[0]) next.set('id', selected.id);
+  if (color !== catalog.defaultColor) next.set('color', color);
+  if (format !== 'markdown') next.set('format', format);
+  const query = next.toString();
+  if (location.protocol !== 'file:' && query !== location.search.slice(1)) {
+    history.replaceState(null, '', location.pathname + (query ? '?' + query : ''));
+  }
+}
+
+for (const name of Object.keys(catalog.colors)) {
+  const label = document.createElement('label');
+  label.className = 'swatch';
+  label.title = colorNames[name];
+  const radio = document.createElement('input');
+  radio.type = 'radio';
+  radio.name = 'color';
+  radio.value = name;
+  radio.checked = name === color;
+  radio.setAttribute('aria-label', colorNames[name]);
+  radio.addEventListener('change', () => {
+    color = name;
+    updatePreview();
+  });
+  label.style.setProperty('--color', catalog.colors[name]);
+  label.append(radio, document.createElement('span'));
+  $('#colors').append(label);
+}
+
+function updateCode(url, label) {
+  if (format === 'html') {
+    const escaped = label.replaceAll('&', '&amp;').replaceAll('"', '&quot;').replaceAll('<', '&lt;');
+    code.value = `<img src="${url}" alt="${escaped}">`;
+  } else if (format === 'markdown') {
+    code.value = `![${label.replace(/[\\[\]]/g, '\\$&')}](${url})`;
+  } else {
+    code.value = url;
+  }
+  for (const button of formats) button.setAttribute('aria-pressed', button.dataset.format === format);
+  $('#copy span').textContent = format === 'url' ? 'URL 복사' : '코드 복사';
+  clearTimeout(copyTimer);
+  feedback.textContent = '';
+}
+
+preview.addEventListener('load', () => {
+  preview.width = Math.round(preview.naturalWidth * 1.5);
+  preview.hidden = false;
+  $('#failure').hidden = true;
+});
+preview.addEventListener('error', () => {
+  preview.hidden = true;
+  $('#failure').hidden = false;
+});
+
+function updatePreview() {
+  saveSelection();
+  if (!selected) return;
+  const suffix = color === catalog.defaultColor ? '' : '-' + color;
+  const file = `${style.value}${suffix}.svg`;
+  const path = `${selected.id}/${file}`;
+  const label = `${selected.name} ${selected.abbr}`;
+  $('#selected').textContent = selected.name;
+  $('#details').textContent = `${selected.kind} · ${selected.symbol}`;
+  $('#color-name').textContent = colorNames[color];
+  $('#colors [value="brand"]').parentElement.style.setProperty('--color', selected.brand);
+  preview.alt = `${label} · ${style.value} · ${colorNames[color]}`;
+  if (preview.getAttribute('src') !== `badges/${path}`) {
+    preview.hidden = true;
+    $('#failure').hidden = true;
+    preview.src = `badges/${path}`;
+  }
+  $('#download').href = preview.src;
+  $('#download').download = `${selected.id}-${file}`;
+  updateCode(`${catalog.raw}/${path}`, label);
+}
+
+function mark(button, active) {
+  button.setAttribute('aria-pressed', active);
+  button.querySelector('path').setAttribute('d', active ? 'm4 12 5 5L20 6' : 'm9 5 7 7-7 7');
+}
+
+function choose(item, button) {
+  mark(list.querySelector('[aria-pressed=true]'), false);
+  selected = item;
+  mark(button, true);
+  updatePreview();
+  if (compact.matches) {
+    dialog.append(editor);
+    dialog.showModal();
+    $('#close').focus();
+  }
+}
+
+function appendRows(count = pageSize) {
+  const start = list.childElementCount;
+  for (const item of matches.slice(start, start + count)) {
+    const row = $('#row').content.cloneNode(true);
+    const button = row.querySelector('button');
+    mark(button, item === selected);
+    button.querySelector('strong').textContent = item.name;
+    button.querySelector('small').textContent = `${item.kind} · ${item.id}`;
+    button.querySelector('img').src = `badges/${item.id}/flat.svg`;
+    button.addEventListener('click', () => choose(item, button));
+    list.append(row);
+  }
+  $('#more').hidden = list.childElementCount >= matches.length;
+}
+
+function filter(preferredId) {
+  const terms = normalize(search.value).trim().split(/\s+/);
+  matches = catalog.items.filter(item => (!group.value || item.group === group.value)
+    && (!region.value || item.region === region.value) && terms.every(term => item.search.includes(term)));
+  if (sort.value === 'featured') matches.sort((a, b) => a.rank - b.rank);
+  selected = matches.find(item => item.id === preferredId) || matches[0];
+  $('#count').textContent = `${matches.length}개`;
+  $('#empty').hidden = Boolean(selected);
+  editor.hidden = !selected;
+  list.replaceChildren();
+  appendRows(Math.max(pageSize, matches.indexOf(selected) + 1));
+  updatePreview();
+}
+
+search.addEventListener('input', event => { if (!event.isComposing) filter(); });
+search.addEventListener('compositionend', () => filter());
+for (const select of [group, region, sort]) select.addEventListener('change', () => filter());
+style.addEventListener('change', updatePreview);
+for (const button of formats) button.addEventListener('click', () => {
+  format = button.dataset.format;
+  updatePreview();
+});
+$('#reset').addEventListener('click', () => {
+  search.value = group.value = region.value = '';
+  filter();
+  search.focus();
+});
+$('#more').addEventListener('click', () => {
+  const start = list.childElementCount;
+  appendRows();
+  list.children[start].querySelector('button').focus();
+});
+$('#close').addEventListener('click', () => dialog.close());
+dialog.addEventListener('close', () => $('#aside').append(editor));
+compact.addEventListener('change', () => { if (dialog.open) dialog.close(); });
+document.addEventListener('keydown', event => {
+  if (event.key === '/' && !dialog.open && !event.ctrlKey && !event.metaKey && !event.altKey
+      && !event.target.matches('input, textarea, select')) {
+    event.preventDefault();
+    search.focus();
+  }
+});
+$('#copy').addEventListener('click', async () => {
+  const value = code.value;
+  try {
+    await navigator.clipboard.writeText(value);
+    if (code.value !== value) return;
+    feedback.textContent = '클립보드에 복사했습니다.';
+    clearTimeout(copyTimer);
+    copyTimer = setTimeout(() => { feedback.textContent = ''; }, 2500);
+  } catch {
+    code.focus();
+    code.select();
+    feedback.textContent = '자동 복사가 차단되었습니다. 선택된 내용을 직접 복사하세요.';
+  }
+});
+filter(params.get('id'));

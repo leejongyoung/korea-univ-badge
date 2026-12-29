@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Generate universities.json with nationwide 4-year and 2-year university data."""
 
+import argparse
 import json
 from pathlib import Path
 
@@ -1573,7 +1574,7 @@ universities = [
         "region": "인천",
         "brand_color": "#004b87",
         "homepage": "https://www.itc.ac.kr",
-        "logo": "inha"
+        "logo": "univ"
     },
     {
         "id": "mjc",
@@ -1717,7 +1718,7 @@ universities = [
         "region": "서울",
         "brand_color": "#0e4194",
         "homepage": "https://www.hywoman.ac.kr",
-        "logo": "hanyang"
+        "logo": "univ"
     },
     {
         "id": "baewha",
@@ -1873,7 +1874,7 @@ universities = [
         "region": "대구",
         "brand_color": "#00356b",
         "homepage": "https://www.ync.ac.kr",
-        "logo": "yu"
+        "logo": "univ"
     },
     {
         "id": "dhc",
@@ -1981,7 +1982,7 @@ universities = [
         "region": "전북",
         "brand_color": "#00693e",
         "homepage": "https://www.wu.ac.kr",
-        "logo": "wku"
+        "logo": "univ"
     },
     {
         "id": "af",
@@ -2041,7 +2042,7 @@ universities = [
         "region": "강원",
         "brand_color": "#004ea2",
         "homepage": "https://www.gw.ac.kr",
-        "logo": "kangwon"
+        "logo": "univ"
     },
     {
         "id": "gc",
@@ -2069,5 +2070,15 @@ universities = [
     }
 ]
 
-OUTPUT.write_text(json.dumps(universities, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
-print(f"Generated universities.json with {len(universities)} universities.")
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--check", action="store_true", help="verify universities.json without writing")
+    args = parser.parse_args()
+    content = json.dumps(universities, indent=2, ensure_ascii=False) + "\n"
+    if args.check:
+        if not OUTPUT.is_file() or OUTPUT.read_text(encoding="utf-8") != content:
+            raise SystemExit("universities.json is out of date; run python3 scripts/create_universities.py")
+        print(f"Verified {len(universities)} university records")
+    else:
+        OUTPUT.write_text(content, encoding="utf-8")
+        print(f"Generated universities.json with {len(universities)} universities.")

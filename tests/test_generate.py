@@ -118,6 +118,29 @@ class KoreaUnivBadgeTests(unittest.TestCase):
         root = ET.fromstring(svg)
         self.assertEqual(root.attrib["role"], "img")
 
+    def test_brand_text_contrast_including_outline(self):
+        logos = generate.load_logos()
+        for u in generate.load_universities():
+            for style in generate.STYLES:
+                svg = generate.render_badge(u["name"], u["en_short"], style, u["logo"], logos,
+                                            brand_color=u["brand_color"])
+                root = ET.fromstring(svg)
+                ink = root.findall(generate.SVG_NS + "text")[-1].get("fill")
+                background = root.find(f"{generate.SVG_NS}g/{generate.SVG_NS}path").get("fill")
+                if ink == "#000000":
+                    ratio = 21 / generate.white_contrast(background)
+                elif ink == "#ffffff":
+                    ratio = generate.white_contrast(background)
+                else:
+                    self.assertEqual(background, "#ffffff")
+                    ratio = generate.white_contrast(ink)
+                self.assertGreaterEqual(ratio, 4.5, (u["id"], style))
+        self.assertAlmostEqual(generate.white_contrast("#eb5b25"), 3.47, places=2)
+
+    def test_missing_logo_does_not_silently_change_identity(self):
+        with self.assertRaisesRegex(ValueError, "unknown"):
+            generate.render_badge("서울대학교", "SNU", "flat", "unknown", generate.load_logos())
+
     def test_rejects_invalid_styles(self):
         logos = generate.load_logos()
         with self.assertRaises(ValueError):
@@ -149,13 +172,10 @@ class KoreaUnivBadgeTests(unittest.TestCase):
         logos = generate.load_logos()
         with tempfile.TemporaryDirectory() as tmpdir:
             out_file = Path(tmpdir) / "test_badge.svg"
-            svg = generate.render_badge(
-                "인하공업전문대학", "ITC", "flat", "inha", logos,
-                color_theme="black", brand_color="#004b87"
-            )
-            out_file.write_text(svg, encoding="utf-8")
-            self.assertTrue(out_file.exists())
-            self.assertIn("ITC", out_file.read_text(encoding="utf-8"))
+            subprocess.run([sys.executable, str(ROOT / "scripts/generate.py"), "--univ", "인하공전",
+                            "--color", "black", "--out", str(out_file)], check=True, capture_output=True)
+            self.assertEqual(out_file.read_text(encoding="utf-8"), generate.render_badge(
+                "인하공업전문대학", "ITC", "flat", "univ", logos, color_theme="black"))
 
     def _cli(self, *extra):
         proc = subprocess.run(

@@ -22,8 +22,9 @@ SOFTWARE.
 
 ---
 
-This license covers the code in this repository (the badge generator script,
-tests, and CI workflow). It does not cover the university emblems, crests,
-and logos embedded in the generated SVG badges under badges/ and assets/ -
-all rights and trademarks to the official university names, symbols, and
-emblems belong to the respective universities and educational institutions.
+Scope: this license applies to the scripts, tests and CI configuration.
+It does not grant rights to university names, emblems, trademarks or
+artwork in assets/ or embedded in badges/. Rights to official marks remain
+with the respective institutions. See CONTRIBUTING.md for the distinction
+between collected images, synthetic symbols and the shared university
+icon. Availability of a badge does not imply permission or endorsement.
