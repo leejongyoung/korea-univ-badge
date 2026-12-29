@@ -48,6 +48,7 @@ const diffList = $('#diff-list');
 const diffSelected = $('#diff-selected');
 const preferredFiles = new Map();
 const splitPositions = new Map();
+const zoomViews = new Map();
 const diffFrom = $('#diff-from');
 const diffTo = $('#diff-to');
 const diffSwap = $('#diff-swap');
@@ -194,20 +195,45 @@ function differenceMap(before, after) {
   return canvas;
 }
 
-function enableSlider(grid, images, item, file) {
+function enableZoom(grid, item, file) {
+  const controls = grid.querySelector('.pair-zoom');
+  const levels = controls.querySelectorAll('button');
+  const pan = controls.querySelector('input');
+  const view = zoomViews.get(item.id) || { scale: 1, position: 50 };
+  controls.setAttribute('aria-label', `${item.name} ${file} 확대 비교`);
+  controls.hidden = false;
+
+  // Pan across the excess width of each viewport, not the slider's dividing line.
+  function move() {
+    view.position = pan.valueAsNumber;
+    grid.style.setProperty('--offset', `${(1 - view.scale) * view.position}%`);
+  }
+  function zoom(scale) {
+    view.scale = scale;
+    if (scale === 1) {
+      zoomViews.delete(item.id);
+      view.position = 50;
+    } else {
+      zoomViews.set(item.id, view);
+    }
+    grid.style.setProperty('--zoom', scale);
+    for (const button of levels) button.setAttribute('aria-pressed', Number(button.value) === scale);
+    pan.parentElement.hidden = scale === 1;
+    pan.value = view.position;
+    move();
+  }
+  for (const button of levels) button.addEventListener('click', () => zoom(Number(button.value)));
+  pan.addEventListener('input', move);
+  zoom(view.scale);
+}
+
+function enableSlider(grid, item, file) {
   const button = grid.querySelector('.pair-labels button');
   const media = grid.querySelector('.pair-media');
   const wipe = media.querySelector('.wipe');
   const range = wipe.querySelector('input');
   const [left, right] = grid.querySelectorAll('.pair-labels b');
   const frames = media.querySelectorAll('.preview');
-  const width = Math.max(images[0].naturalWidth, images[1].naturalWidth);
-  const height = Math.max(images[0].naturalHeight, images[1].naturalHeight);
-  // Both images share a scale and origin, even when their dimensions differ.
-  media.style.setProperty('--ratio', `${width} / ${height}`);
-  for (const image of images) {
-    image.style.setProperty('--share', `${100 * image.naturalWidth / width}%`);
-  }
   range.setAttribute('aria-label', `${item.name} ${file} 비교 경계`);
   function move() {
     const position = range.valueAsNumber;
@@ -244,7 +270,15 @@ function prepareImages(grid, comparePixels, item, file) {
   let loaded = 0;
   function ready() {
     if (++loaded !== 2 || !status.isConnected) return;
-    enableSlider(grid, images, item, file);
+    // Use a common origin and scale for both SVGs, even if their sizes differ.
+    const width = Math.max(images[0].naturalWidth, images[1].naturalWidth);
+    const height = Math.max(images[0].naturalHeight, images[1].naturalHeight);
+    grid.style.setProperty('--ratio', width / height);
+    for (const image of images) {
+      image.style.setProperty('--share', `${100 * image.naturalWidth / width}%`);
+    }
+    enableZoom(grid, item, file);
+    enableSlider(grid, item, file);
     let map;
     try {
       if (comparePixels) map = differenceMap(images[0], images[1]);
@@ -258,7 +292,10 @@ function prepareImages(grid, comparePixels, item, file) {
     }
     const caption = document.createElement('span');
     caption.textContent = '빗금: 달라진 부분';
-    status.replaceChildren(caption, map);
+    const viewport = document.createElement('div');
+    viewport.className = 'diff-viewport';
+    viewport.append(map);
+    status.replaceChildren(caption, viewport);
   }
   for (const image of images) {
     image.addEventListener('load', ready, { once: true });

@@ -6,8 +6,8 @@
   <meta name="description" content="대한민국 대학 SVG 배지를 검색하고 스타일과 색상을 골라 Markdown, HTML 또는 이미지 URL로 복사하세요.">
   <title>대학교 배지 찾기 · Korea Univ Badge</title>
   <link rel="icon" href="icon.svg">
-  <link rel="stylesheet" href="site.css?catalog=8">
-  <script defer src="app.js?catalog=8"></script>
+  <link rel="stylesheet" href="site.css?catalog=9">
+  <script defer src="app.js?catalog=9"></script>
 </head>
 <body>
   <a class="skip" href="#search">검색으로 건너뛰기</a>
@@ -62,7 +62,7 @@
             </div>
             <p id="diff-empty" hidden></p>
             <details id="diff-selected" hidden>
-              <summary>선택한 배지 나란히 보기 · 슬라이더 비교</summary>
+              <summary>선택한 배지 비교 · 나란히 보기 / 슬라이더 / 확대</summary>
               <div class="badge-pair"></div>
             </details>
             <ul id="diff-list" hidden></ul>
@@ -114,6 +114,14 @@
   <template id="pair-view">
     <div class="pair-labels">
       <b></b><button type="button" disabled>슬라이더 비교</button><b></b>
+    </div>
+    <div class="pair-zoom" role="group" hidden>
+      <span>확대</span>
+      <button type="button" value="1">1배</button>
+      <button type="button" value="2">2배</button>
+      <button type="button" value="3">3배</button>
+      <button type="button" value="4">4배</button>
+      <label hidden>확대 위치<input type="range" min="0" max="100" value="50"></label>
     </div>
     <div class="pair-media">
       <div class="wipe" hidden>
