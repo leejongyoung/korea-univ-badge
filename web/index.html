@@ -6,8 +6,8 @@
   <meta name="description" content="대한민국 대학 SVG 배지를 검색하고 스타일과 색상을 골라 Markdown, HTML 또는 이미지 URL로 복사하세요.">
   <title>대학교 배지 찾기 · Korea Univ Badge</title>
   <link rel="icon" href="icon.svg">
-  <link rel="stylesheet" href="site.css?catalog=3">
-  <script defer src="app.js?catalog=3"></script>
+  <link rel="stylesheet" href="site.css?catalog=4">
+  <script defer src="app.js?catalog=4"></script>
 </head>
 <body>
   <a class="skip" href="#search">검색으로 건너뛰기</a>
@@ -43,6 +43,16 @@
           <summary><strong id="changes-title"></strong> <span id="changes-date"></span></summary>
           <ul id="changes-list"></ul>
           <p id="changes-empty" hidden></p>
+          <section class="badge-diff" aria-labelledby="diff-title">
+            <h3 id="diff-title">배지 변동 <span id="diff-base"></span></h3>
+            <div class="diff-controls">
+              <button data-diff="added" aria-expanded="false" aria-controls="diff-list">추가 <strong></strong></button>
+              <button data-diff="changed" aria-expanded="false" aria-controls="diff-list">변경 <strong></strong></button>
+              <button data-diff="removed" aria-expanded="false" aria-controls="diff-list">삭제 <strong></strong></button>
+            </div>
+            <p id="diff-empty" hidden>추가·변경·삭제된 배지가 없습니다.</p>
+            <ul id="diff-list" hidden></ul>
+          </section>
           <div class="history-links">
             <a id="release-link" data-base="https://github.com/leejongyoung/korea-univ-badge/releases/tag/" hidden>GitHub 릴리스</a>
             <a href="https://github.com/leejongyoung/korea-univ-badge/blob/main/CHANGELOG.md">전체 변경 이력</a>

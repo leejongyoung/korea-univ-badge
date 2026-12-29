@@ -56,6 +56,25 @@ class ReleaseVersionsTests(unittest.TestCase):
             'date': '2026-12-29', 'items': ['배지 버전에 맞춰 SVG를 저장합니다. 사용법을 확인하세요.']})
         self.assertEqual(build_pages.changes(history, 'v1.2.1')['items'], [])
 
+    def test_badge_changes_use_id_and_count_each_badge_once(self):
+        before = {'old': 0, 'renamed': 1, 'image': 2, 'both': 3, 'same': 4}
+        after = {'image': 2, 'new': 5, 'both': 6, 'renamed': 7, 'same': 4}
+        diff = build_pages.badge_changes(before, after, {'old', 'new', 'image', 'both', 'alias'})
+        self.assertEqual(diff['added'], [5])
+        self.assertEqual(diff['removed'], [0])
+        self.assertEqual(diff['changed'], [
+            {'before': 2, 'after': 2, 'svg': True},
+            {'before': 3, 'after': 6, 'svg': True},
+            {'before': 1, 'after': 7, 'svg': False},
+        ])
+
+    def test_first_catalog_and_unchanged_catalog(self):
+        rows = {'a': 2, 'b': 0}
+        self.assertEqual(build_pages.badge_changes({}, rows, set()),
+                         {'added': [2, 0], 'changed': [], 'removed': []})
+        self.assertEqual(build_pages.badge_changes(rows, rows, set()),
+                         {'added': [], 'changed': [], 'removed': []})
+
     def test_corrupt_remote_response_stops_build(self):
         self.source.write_text('[', encoding='utf-8')
         with self.assertRaises(json.JSONDecodeError):

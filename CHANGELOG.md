@@ -4,6 +4,8 @@
 
 ## 미출시
 
+- 버전별로 추가·변경·삭제된 배지의 수와 목록을 확인하고 이전 버전의 배지도 열 수 있습니다.
+
 ## v1.4.0
 
 2026-12-29 · [웹에서 v1.4.0 대학 배지 검색](https://leejongyoung.github.io/korea-univ-badge/?version=v1.4.0)

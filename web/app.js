@@ -43,6 +43,58 @@ for (const item of catalog.items) {
   item.rank = ranks.get(item.id) ?? ranks.size;
 }
 
+const diffButtons = document.querySelectorAll('[data-diff]');
+const diffList = $('#diff-list');
+
+function badgeLink(item, ref) {
+  const link = document.createElement('a');
+  const query = new URLSearchParams({ q: item.id, id: item.id });
+  if (ref !== 'main') query.set('version', ref);
+  link.href = `?${query}`;
+  link.textContent = `${item.name} · ${item.id}`;
+  link.setAttribute('aria-label', `${link.textContent} (${ref})`);
+  return link;
+}
+
+function diffRow(kind, entry, ref, previous) {
+  const row = document.createElement('li');
+  if (kind === 'changed') {
+    const reason = document.createElement('small');
+    reason.textContent = entry.before === entry.after ? 'SVG 변경' : entry.svg ? '정보·SVG 변경' : '정보 변경';
+    row.append(reason, badgeLink(catalog.items[entry.before], previous), ' → ',
+      badgeLink(catalog.items[entry.after], ref));
+  } else {
+    row.append(badgeLink(catalog.items[entry], kind === 'removed' ? previous : ref));
+  }
+  return row;
+}
+
+function showBadgeChanges(ref, kind) {
+  const diff = catalog.comparisons[ref];
+  $('#diff-base').textContent = diff.previous ? `${diff.previous} → ${ref}`
+    : ref === 'main' ? '정식판 없음 · 전체 목록' : '첫 정식판 · 전체 배지 추가';
+  for (const button of diffButtons) {
+    const key = button.dataset.diff;
+    const count = diff[key].length;
+    button.querySelector('strong').textContent = `${count}개`;
+    button.disabled = !count;
+    button.setAttribute('aria-expanded', key === kind);
+  }
+  $('#diff-empty').hidden = Boolean(diff.added.length || diff.changed.length || diff.removed.length);
+  diffList.hidden = !kind;
+  diffList.replaceChildren();
+  if (!kind) return;
+  const fragment = document.createDocumentFragment();
+  for (const entry of diff[kind]) fragment.append(diffRow(kind, entry, ref, diff.previous));
+  diffList.append(fragment);
+  diffList.scrollTop = 0;
+}
+
+for (const button of diffButtons) button.addEventListener('click', () => {
+  const open = button.getAttribute('aria-expanded') === 'true';
+  showBadgeChanges(version.value, open ? null : button.dataset.diff);
+});
+
 function showChanges(ref) {
   const notes = catalog.notes[ref];
   const isMain = ref === 'main';
@@ -64,6 +116,7 @@ function showChanges(ref) {
 function useCatalog(ref, preferredGroup, preferredRegion) {
   version.value = searchVersion.value = ref;
   showChanges(ref);
+  showBadgeChanges(ref);
   items = catalog.indexes[ref].map(index => catalog.items[index]);
   for (const [select, preferred] of [[group, preferredGroup], [region, preferredRegion]]) {
     const values = new Set(items.map(item => item[select.id]).filter(Boolean));

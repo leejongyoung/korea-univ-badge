@@ -80,6 +80,40 @@ def search_catalog(versions):
     return items, indexes
 
 
+def changed_svg_ids(previous, ref):
+    revisions = [f'refs/tags/{previous}']
+    if ref != 'main':
+        revisions.append(f'refs/tags/{ref}')
+    paths = subprocess.check_output(
+        ['git', 'diff', '--name-only', '--no-renames', '-z', *revisions, '--', 'badges/'], cwd=ROOT)
+    return {match[1].decode('ascii') for path in paths.split(b'\0')
+            if (match := re.fullmatch(rb'badges/([a-z0-9_-]+)/[^/]+\.svg', path))}
+
+
+def badge_changes(before, after, svg_ids):
+    # Catalog indexes share a row only when all displayed and searchable fields match.
+    return dict(
+        added=[index for key, index in after.items() if key not in before],
+        changed=[dict(before=before[key], after=index, svg=key in svg_ids)
+                 for key, index in after.items()
+                 if key in before and (before[key] != index or key in svg_ids)],
+        removed=[index for key, index in before.items() if key not in after],
+    )
+
+
+def compare_badges(items, indexes):
+    comparisons = {}
+    previous = None
+    before = {}
+    # indexes is ordered main, newest release, ..., oldest release.
+    for ref in reversed(indexes):
+        after = {items[i]['id']: i for i in indexes[ref]}
+        svg_ids = changed_svg_ids(previous, ref) if previous else set()
+        comparisons[ref] = dict(previous=previous, **badge_changes(before, after, svg_ids))
+        previous, before = ref, after
+    return comparisons
+
+
 def build():
     releases = os.environ.get('PAGES_RELEASES')
     versions = release_versions(releases)
@@ -96,7 +130,8 @@ def build():
     colors.update({key: theme['message_color'] for key, theme in COLOR_THEMES.items()})
     data = dict(items=items, featured=FEATURED, styles=STYLES, colors=colors,
                 defaultColor=DEFAULT, rawRoot=RAW_ROOT,
-                versions=versions, indexes=indexes, notes=notes)
+                versions=versions, indexes=indexes, notes=notes,
+                comparisons=compare_badges(items, indexes))
     payload = json.dumps(data, ensure_ascii=False, separators=(',', ':')).replace('<', r'\u003c')
     template = (WEB / 'index.html').read_text(encoding='utf-8')
     if template.count('@@CATALOG@@') != 1:
