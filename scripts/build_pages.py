@@ -16,13 +16,35 @@ SITE = ROOT / '_site'
 FEATURED = ['snu', 'kaist', 'yonsei', 'korea', 'postech', 'pnu', 'skku']
 
 
-def tagged_json(tag, path):
-    return json.loads(subprocess.check_output(
-        ['git', 'cat-file', 'blob', f'refs/tags/{tag}:{path}'], cwd=ROOT))
+def tagged_text(tag, path):
+    return subprocess.check_output(
+        ['git', 'cat-file', 'blob', f'refs/tags/{tag}:{path}'], cwd=ROOT, encoding='utf-8')
+
+
+def changes(history, heading):
+    """Extract the dated bullet list, not the navigation or compatibility footer."""
+    active = False
+    date = ''
+    lines = []
+    for line in history.splitlines():
+        if line.startswith('## '):
+            if active:
+                break
+            active = line[3:].strip() == heading
+        elif active:
+            if match := re.match(r'^\d{4}-\d{2}-\d{2}\b', line):
+                date = match[0]
+            elif line.startswith('- '):
+                lines.append(line[2:].strip())
+            elif lines and line.startswith('  ') and line.strip():
+                lines[-1] += ' ' + line.strip()
+    items = [re.sub(r'\[([^]]+)\]\([^)]+\)', r'\1', line).replace('**', '').replace('`', '')
+             for line in lines]
+    return dict(date=date, items=items)
 
 
 def records(tag=None):
-    for r, kind, symbol in entries(tagged_json(tag, 'universities.json') if tag else None):
+    for r, kind, symbol in entries(json.loads(tagged_text(tag, 'universities.json')) if tag else None):
         yield dict(id=r['id'], name=r['name'], short=r['short_name'], en=r['en_name'],
                    abbr=r['en_short'], kind=kind, symbol=symbol, group=r['type'],
                    region=r['region'], brand=r['brand_color'])
@@ -67,11 +89,14 @@ def build():
             tags.update(subprocess.check_output(['git', 'tag', '--list'], cwd=ROOT, text=True).splitlines())
         versions = [tag for tag in versions if tag in tags]
     items, indexes = search_catalog(versions)
+    notes = {'main': changes((ROOT / 'CHANGELOG.md').read_text(encoding='utf-8'), '미출시')}
+    for tag in versions:
+        notes[tag] = changes(tagged_text(tag, 'CHANGELOG.md'), tag)
     colors = {DEFAULT: None}
     colors.update({key: theme['message_color'] for key, theme in COLOR_THEMES.items()})
     data = dict(items=items, featured=FEATURED, styles=STYLES, colors=colors,
                 defaultColor=DEFAULT, rawRoot=RAW_ROOT,
-                versions=versions, indexes=indexes)
+                versions=versions, indexes=indexes, notes=notes)
     payload = json.dumps(data, ensure_ascii=False, separators=(',', ':')).replace('<', r'\u003c')
     template = (WEB / 'index.html').read_text(encoding='utf-8')
     if template.count('@@CATALOG@@') != 1:

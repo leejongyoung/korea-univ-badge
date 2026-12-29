@@ -42,8 +42,28 @@ for (const item of catalog.items) {
     item.region, item.group, item.symbol].join(' '));
   item.rank = ranks.get(item.id) ?? ranks.size;
 }
+
+function showChanges(ref) {
+  const notes = catalog.notes[ref];
+  const isMain = ref === 'main';
+  $('#changes-title').textContent = `${ref} 변경 사항`;
+  $('#changes-date').textContent = isMain ? '미출시' : notes.date;
+  $('#changes-list').replaceChildren(...notes.items.map(text => {
+    const li = document.createElement('li');
+    li.textContent = text;
+    return li;
+  }));
+  const empty = $('#changes-empty');
+  empty.hidden = notes.items.length > 0;
+  empty.textContent = isMain ? '기록된 미출시 변경 사항이 없습니다.' : '변경 사항은 GitHub 릴리스에서 확인하세요.';
+  const release = $('#release-link');
+  release.hidden = isMain;
+  if (!isMain) release.href = release.dataset.base + ref;
+}
+
 function useCatalog(ref, preferredGroup, preferredRegion) {
   version.value = searchVersion.value = ref;
+  showChanges(ref);
   items = catalog.indexes[ref].map(index => catalog.items[index]);
   for (const [select, preferred] of [[group, preferredGroup], [region, preferredRegion]]) {
     const values = new Set(items.map(item => item[select.id]).filter(Boolean));

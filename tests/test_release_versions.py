@@ -39,6 +39,23 @@ class ReleaseVersionsTests(unittest.TestCase):
             self.assertEqual(build_pages.release_versions(None), ['v4.5.6', 'v1.0.0'])
             self.assertEqual(self.versions([[]]), [])
 
+    def test_changes_only_include_the_selected_version(self):
+        history = """## 미출시
+
+## v1.2.0
+2026-12-29 · [웹 검색](https://example.org/)
+- **배지 버전**에 맞춰 `SVG`를 저장합니다.
+  [사용법](README.md)을 확인하세요.
+
+기존 경로 안내
+## v1.1.0
+- 이전 변경 사항
+"""
+        self.assertEqual(build_pages.changes(history, '미출시'), {'date': '', 'items': []})
+        self.assertEqual(build_pages.changes(history, 'v1.2.0'), {
+            'date': '2026-12-29', 'items': ['배지 버전에 맞춰 SVG를 저장합니다. 사용법을 확인하세요.']})
+        self.assertEqual(build_pages.changes(history, 'v1.2.1')['items'], [])
+
     def test_corrupt_remote_response_stops_build(self):
         self.source.write_text('[', encoding='utf-8')
         with self.assertRaises(json.JSONDecodeError):

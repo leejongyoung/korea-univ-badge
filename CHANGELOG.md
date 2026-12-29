@@ -4,6 +4,8 @@
 
 ## 미출시
 
+- 웹에서 선택한 버전의 주요 변경 사항을 펼쳐 보고 GitHub 릴리스와 전체 변경 이력을 열 수 있습니다.
+
 ## v1.3.0
 
 2026-12-29 · [웹에서 v1.3.0 대학 배지 검색](https://leejongyoung.github.io/korea-univ-badge/?version=v1.3.0)

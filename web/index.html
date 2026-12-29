@@ -6,8 +6,8 @@
   <meta name="description" content="대한민국 대학 SVG 배지를 검색하고 스타일과 색상을 골라 Markdown, HTML 또는 이미지 URL로 복사하세요.">
   <title>대학교 배지 찾기 · Korea Univ Badge</title>
   <link rel="icon" href="icon.svg">
-  <link rel="stylesheet" href="site.css">
-  <script defer src="app.js?catalog=2"></script>
+  <link rel="stylesheet" href="site.css?catalog=3">
+  <script defer src="app.js?catalog=3"></script>
 </head>
 <body>
   <a class="skip" href="#search">검색으로 건너뛰기</a>
@@ -39,6 +39,15 @@
           <select id="sort" aria-label="정렬 순서"><option value="featured">추천순</option><option value="name">가나다순</option></select>
         </div>
         <noscript>검색과 복사에는 JavaScript가 필요합니다. <a href="https://github.com/leejongyoung/korea-univ-badge/blob/main/docs/index.md">전체 목록 열기</a></noscript>
+        <details id="changes">
+          <summary><strong id="changes-title"></strong> <span id="changes-date"></span></summary>
+          <ul id="changes-list"></ul>
+          <p id="changes-empty" hidden></p>
+          <div class="history-links">
+            <a id="release-link" data-base="https://github.com/leejongyoung/korea-univ-badge/releases/tag/" hidden>GitHub 릴리스</a>
+            <a href="https://github.com/leejongyoung/korea-univ-badge/blob/main/CHANGELOG.md">전체 변경 이력</a>
+          </div>
+        </details>
         <ul id="results"></ul>
         <div id="empty" hidden><h3>일치하는 배지가 없습니다</h3><p>검색어를 줄이거나 필터를 바꿔 보세요.</p><button id="reset">검색 초기화</button></div>
         <button id="more" hidden>더 보기 <svg aria-hidden="true" viewBox="0 0 24 24"><path d="m5 9 7 7 7-7"/></svg></button>
