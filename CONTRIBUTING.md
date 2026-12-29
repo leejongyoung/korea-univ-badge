@@ -44,7 +44,7 @@ python3 -m http.server 8001 --bind 127.0.0.1 --directory _site
 
 GitHub Release를 정식으로 게시하거나 수정·공개 취소·삭제하면 `main`에서 **Verify badges**를 다시 실행합니다. 공개된 `vMAJOR.MINOR.PATCH`만 높은 버전순으로 표시하며 초안, 사전 출시판, Release 없는 태그는 제외합니다. 목록 조회에 실패하면 기존 사이트를 유지합니다. 방문자 브라우저는 GitHub API를 호출하지 않습니다.
 
-로컬·PR 미리보기에는 `CHANGELOG.md`의 버전 제목을 사용합니다. 실제 게시 목록을 확인하려면 GitHub CLI로 다음을 실행하세요.
+검색에는 각 태그의 `universities.json`을 사용합니다. 로컬·PR 미리보기는 `CHANGELOG.md`에 기록된 로컬 태그만 표시합니다. 태그가 없는 소스 압축 파일에서는 `main`만 표시합니다. 실제 게시 목록으로 빌드하려면 먼저 `git fetch --tags`로 태그를 받고 다음을 실행하세요. 공개 버전의 데이터가 누락되면 배포를 중단합니다.
 
 ```sh
 releases=$(mktemp)

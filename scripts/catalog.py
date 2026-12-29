@@ -13,8 +13,10 @@ RAW_ROOT = 'https://raw.githubusercontent.com/leejongyoung/korea-univ-badge'
 DEFAULT = 'brand'
 
 
-def entries():
-    for r in sorted(load_universities(), key=lambda item: item['name']):
+def entries(records=None):
+    if records is None:
+        records = load_universities()
+    for r in sorted(records, key=lambda item: item['name']):
         kind = f"{r['region']} · {r['type']}"
         symbol = '공통 심벌' if r['logo'] == 'univ' else '학교별 이미지'
         yield r, kind, symbol

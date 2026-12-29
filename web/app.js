@@ -12,6 +12,7 @@ const editor = $('#editor');
 const dialog = $('dialog');
 const style = $('#style');
 const version = $('#version');
+const searchVersion = $('#search-version');
 const selects = [group, region, sort, style, version];
 const preview = $('#preview');
 const download = $('#download');
@@ -26,6 +27,7 @@ const formats = Array.from(document.querySelectorAll('[data-format]'));
 const colorNames = { brand: '학교 기본색', blue: '블루', navy: '네이비', black: '블랙', green: '그린', red: '레드', gray: '그레이' };
 let color = Object.hasOwn(catalog.colors, params.get('color')) ? params.get('color') : catalog.defaultColor;
 let format = formats.find(b => b.dataset.format === params.get('format'))?.dataset.format || 'markdown';
+let items;
 let selected;
 let matches;
 let copyTimer;
@@ -40,16 +42,25 @@ for (const item of catalog.items) {
     item.region, item.group, item.symbol].join(' '));
   item.rank = ranks.get(item.id) ?? ranks.size;
 }
-for (const select of [group, region]) {
-  const values = new Set(catalog.items.map(item => item[select.id]).filter(Boolean));
-  for (const value of [...values].sort()) select.add(new Option(value, value));
+function useCatalog(ref, preferredGroup, preferredRegion) {
+  version.value = searchVersion.value = ref;
+  items = catalog.indexes[ref].map(index => catalog.items[index]);
+  for (const [select, preferred] of [[group, preferredGroup], [region, preferredRegion]]) {
+    const values = new Set(items.map(item => item[select.id]).filter(Boolean));
+    select.length = 1;
+    for (const value of [...values].sort()) select.add(new Option(value, value));
+    select.value = values.has(preferred) ? preferred : '';
+  }
 }
+
 for (const name of catalog.styles) style.add(new Option(name, name));
 for (const tag of catalog.versions) version.add(new Option(`${tag} · 고정`, tag));
-for (const select of selects) {
+for (const option of version.options) searchVersion.add(option.cloneNode(true));
+for (const select of [sort, style, version]) {
   const value = params.get(select.id);
   if (Array.from(select.options).some(opt => opt.value === value)) select.value = value;
 }
+useCatalog(version.value, params.get('group'), params.get('region'));
 search.value = (params.get('q') || '').slice(0, search.maxLength);
 
 function saveSelection() {
@@ -217,7 +228,7 @@ function appendRows(count = pageSize) {
 
 function filter(preferredId) {
   const terms = normalize(search.value).trim().split(/\s+/);
-  matches = catalog.items.filter(item => (!group.value || item.group === group.value)
+  matches = items.filter(item => (!group.value || item.group === group.value)
     && (!region.value || item.region === region.value) && terms.every(term => item.search.includes(term)));
   if (sort.value === 'featured') matches.sort((a, b) => a.rank - b.rank);
   selected = matches.find(item => item.id === preferredId) || matches[0];
@@ -233,10 +244,17 @@ search.addEventListener('input', event => { if (!event.isComposing) filter(); })
 search.addEventListener('compositionend', () => filter());
 for (const select of [group, region, sort]) select.addEventListener('change', () => filter());
 style.addEventListener('change', updatePreview);
-version.addEventListener('change', () => {
-  updatePreview();
-  list.querySelectorAll('img').forEach((img, i) => setThumbnail(img, matches[i]));
-});
+function changeVersion(event) {
+  const id = selected?.id;
+  useCatalog(event.target.value, group.value, region.value);
+  filter(id);
+  if (dialog.open && selected?.id !== id) {
+    dialog.close();
+    searchVersion.focus();
+  }
+}
+version.addEventListener('change', changeVersion);
+searchVersion.addEventListener('change', changeVersion);
 $('#retry').addEventListener('click', updatePreview);
 for (const button of formats) button.addEventListener('click', () => {
   format = button.dataset.format;
