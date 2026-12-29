@@ -91,12 +91,14 @@ function compareBadges(from, to) {
   return diff;
 }
 
-function badgeLink(item, ref) {
+function badgeLink(item, ref, peer = item) {
   const link = document.createElement('a');
   const query = new URLSearchParams({ q: item.id, id: item.id });
   if (ref !== 'main') query.set('version', ref);
   link.href = `?${query}`;
-  link.textContent = `${item.name} · ${item.id}`;
+  if (item.name === peer.name) link.textContent = item.name;
+  else markDifference(link, item.name, peer.name);
+  link.append(` · ${item.id}`);
   link.setAttribute('aria-label', `${link.textContent} (${ref})`);
   return link;
 }
@@ -104,7 +106,7 @@ function badgeLink(item, ref) {
 const infoLabels = { short: '약칭', en: '영문명', abbr: '영문 약칭', kind: '유형', group: '분류',
   region: '지역', symbol: '심벌', note: '안내', brand: '기본색' };
 
-function pairImage(item, ref, file) {
+function pairImage(item, ref, file, comparePixels) {
   const frame = document.createElement('div');
   frame.className = 'preview';
   if (catalog.svgRevisions[ref][item.id]?.[file] === null) {
@@ -119,12 +121,109 @@ function pairImage(item, ref, file) {
   link.rel = 'noopener';
   const image = document.createElement('img');
   image.loading = 'lazy';
+  if (comparePixels && link.origin !== location.origin) image.crossOrigin = 'anonymous';
   image.alt = `${item.name} · ${ref} · ${file} 원본 열기 (새 탭)`;
   image.onerror = () => { frame.textContent = '이미지 로드 실패'; };
   image.src = link.href;
   link.append(image);
   frame.append(link);
   return frame;
+}
+
+function markDifference(node, value, other) {
+  const text = Array.from(value);
+  const peer = Array.from(other);
+  const limit = Math.min(text.length, peer.length);
+  let start = 0;
+  let end = 0;
+  while (start < limit && text[start] === peer[start]) start++;
+  while (end < limit - start && text.at(-1 - end) === peer.at(-1 - end)) end++;
+  const stop = text.length - end;
+  node.append(text.slice(0, start).join(''));
+  if (start < stop) {
+    const mark = document.createElement('mark');
+    mark.textContent = text.slice(start, stop).join('');
+    node.append(mark);
+  }
+  node.append(text.slice(stop).join(''));
+}
+
+function differenceMap(before, after) {
+  // Use a shared origin and scale. Stretching both to the same box hides size changes.
+  const width = Math.max(before.naturalWidth, after.naturalWidth);
+  const height = Math.max(before.naturalHeight, after.naturalHeight);
+  const scale = Math.min(4, 1200 / width, 240 / height);
+  const canvas = document.createElement('canvas');
+  const w = Math.ceil(width * scale);
+  const h = Math.ceil(height * scale);
+  canvas.width = w;
+  canvas.height = h;
+  const ctx = canvas.getContext('2d', { willReadFrequently: true });
+  if (!ctx) throw new DOMException('Canvas unavailable', 'NotSupportedError');
+  const raster = image => {
+    ctx.drawImage(image, 0, 0, image.naturalWidth * scale, image.naturalHeight * scale);
+    return ctx.getImageData(0, 0, w, h);
+  };
+  const left = new Uint32Array(raster(before).data.buffer);
+  ctx.clearRect(0, 0, w, h);
+  const result = raster(after);
+  const pixels = result.data;
+  const right = new Uint32Array(pixels.buffer);
+  let regions = 0;
+  for (let i = 0; i < right.length; i++) {
+    const p = i * 4;
+    if (left[i] !== right[i]) {
+      const x = i % w;
+      regions |= 1 << Math.floor(3 * x / w);
+      const stripe = (x + Math.floor(i / w)) % 16 < 5;
+      pixels[p] = stripe ? 255 : 188;
+      pixels[p + 1] = stripe ? 184 : 15;
+      pixels[p + 2] = stripe ? 205 : 74;
+      pixels[p + 3] = 255;
+    } else if (pixels[p + 3]) {
+      const gray = 112 + (pixels[p] + 2 * pixels[p + 1] + pixels[p + 2]) / 9;
+      pixels[p] = pixels[p + 1] = pixels[p + 2] = gray;
+    }
+  }
+  if (!regions) return null;
+  ctx.putImageData(result, 0, 0);
+  const parts = ['왼쪽', '가운데', '오른쪽'].filter((_, i) => regions & (1 << i));
+  canvas.setAttribute('role', 'img');
+  canvas.setAttribute('aria-label', `배지에서 달라진 영역: ${parts.join(', ')}`);
+  return canvas;
+}
+
+function highlightImages(grid, comparePixels) {
+  const status = document.createElement('div');
+  status.className = 'image-diff';
+  status.setAttribute('role', 'status');
+  const images = grid.querySelectorAll('img');
+  grid.append(status);
+  const unavailable = () => { status.textContent = '이미지를 비교할 수 없습니다.'; };
+  if (images.length !== 2) return unavailable();
+  status.textContent = '이미지 비교 중…';
+  let loaded = 0;
+  function ready() {
+    if (++loaded !== 2 || !status.isConnected) return;
+    let map;
+    try {
+      if (comparePixels) map = differenceMap(images[0], images[1]);
+    } catch (error) {
+      if (!['SecurityError', 'NotSupportedError'].includes(error.name)) throw error;
+      return unavailable();
+    }
+    if (!map) {
+      status.textContent = '눈에 보이는 이미지 차이가 없습니다.';
+      return;
+    }
+    const caption = document.createElement('span');
+    caption.textContent = '빗금: 달라진 부분';
+    status.replaceChildren(caption, map);
+  }
+  for (const image of images) {
+    image.addEventListener('load', ready, { once: true });
+    image.addEventListener('error', unavailable, { once: true });
+  }
 }
 
 function renderPair(grid, before, after, file) {
@@ -134,13 +233,16 @@ function renderPair(grid, before, after, file) {
   const right = document.createElement('b');
   left.textContent = `기준 · ${from}`;
   right.textContent = `대상 · ${to}`;
-  grid.replaceChildren(left, right, pairImage(before, from, file), pairImage(after, to, file),
-    badgeLink(before, from), badgeLink(after, to));
+  const comparePixels = catalog.svgRevisions[from][before.id]?.[file] !== catalog.svgRevisions[to][after.id]?.[file];
+  grid.replaceChildren(left, right, pairImage(before, from, file, comparePixels),
+    pairImage(after, to, file, comparePixels), badgeLink(before, from, after), badgeLink(after, to, before));
+  highlightImages(grid, comparePixels);
   for (const [key, label] of Object.entries(infoLabels)) {
     if (before[key] === after[key]) continue;
-    for (const item of [before, after]) {
+    for (const [item, peer] of [[before, after], [after, before]]) {
       const field = document.createElement('small');
-      field.textContent = `${label}: ${item[key] || '없음'}`;
+      field.append(`${label}: `);
+      markDifference(field, item[key] || '없음', peer[key] || '없음');
       grid.append(field);
     }
   }
