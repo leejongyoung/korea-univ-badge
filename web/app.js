@@ -9,7 +9,9 @@ const region = $('#region');
 const sort = $('#sort');
 const list = $('#results');
 const editor = $('#editor');
-const dialog = $('dialog');
+const dialog = $('#badge-settings');
+const compareScreen = $('#compare-screen');
+const compareStage = $('#compare-stage');
 const style = $('#style');
 const version = $('#version');
 const searchVersion = $('#search-version');
@@ -303,10 +305,51 @@ function prepareImages(grid, comparePixels, item, file) {
   }
 }
 
+function openComparison(grid, name) {
+  const host = grid.parentElement;
+  const content = $('#screen-content');
+  const heading = host.querySelector('.pair-heading');
+  // Keep the original list slot while the live controls and canvas are in the dialog.
+  host.style.height = `${host.getBoundingClientRect().height}px`;
+  if (heading) content.append(heading);
+  content.append(grid);
+  $('#compare-title').textContent = `${name} · 배지 비교`;
+  compareScreen.addEventListener('close', () => {
+    host.append(...content.children);
+    host.style.height = '';
+    grid.querySelector('.open-comparison').focus();
+  }, { once: true });
+  compareScreen.showModal();
+  content.scrollTop = 0;
+  if (document.fullscreenEnabled && !document.fullscreenElement) {
+    compareStage.requestFullscreen().catch(error => {
+      // A denied request leaves the viewport-sized modal in place.
+      if (error.name !== 'TypeError' && error.name !== 'NotAllowedError') throw error;
+    });
+  }
+}
+
+function closeComparison() {
+  // The original button cannot receive focus until the browser exits fullscreen.
+  if (document.fullscreenElement === compareStage) document.exitFullscreen();
+  else compareScreen.close();
+}
+
+$('#exit-comparison').addEventListener('click', closeComparison);
+compareScreen.addEventListener('cancel', event => {
+  event.preventDefault();
+  closeComparison();
+});
+compareStage.addEventListener('fullscreenchange', () => {
+  if (document.fullscreenElement !== compareStage) compareScreen.close();
+  else if (!compareScreen.open) document.exitFullscreen();
+});
+
 function renderPair(grid, before, after, file) {
   const from = diffFrom.value;
   const to = diffTo.value;
   const view = $('#pair-view').content.cloneNode(true);
+  view.querySelector('.open-comparison').addEventListener('click', () => openComparison(grid, after.name));
   const [left, right] = view.querySelectorAll('b');
   left.textContent = `기준 · ${from}`;
   right.textContent = `대상 · ${to}`;
@@ -688,7 +731,7 @@ $('#close').addEventListener('click', () => dialog.close());
 dialog.addEventListener('close', () => $('#aside').append(editor));
 compact.addEventListener('change', () => { if (dialog.open) dialog.close(); });
 document.addEventListener('keydown', event => {
-  if (event.key === '/' && !dialog.open && !event.ctrlKey && !event.metaKey && !event.altKey
+  if (event.key === '/' && !dialog.open && !compareScreen.open && !event.ctrlKey && !event.metaKey && !event.altKey
       && !event.target.matches('input, textarea, select')) {
     event.preventDefault();
     search.focus();
