@@ -6,8 +6,8 @@
   <meta name="description" content="대한민국 대학 SVG 배지를 검색하고 스타일과 색상을 골라 Markdown, HTML 또는 이미지 URL로 복사하세요.">
   <title>대학교 배지 찾기 · Korea Univ Badge</title>
   <link rel="icon" href="icon.svg">
-  <link rel="stylesheet" href="site.css?catalog=7">
-  <script defer src="app.js?catalog=7"></script>
+  <link rel="stylesheet" href="site.css?catalog=8">
+  <script defer src="app.js?catalog=8"></script>
 </head>
 <body>
   <a class="skip" href="#search">검색으로 건너뛰기</a>
@@ -62,7 +62,7 @@
             </div>
             <p id="diff-empty" hidden></p>
             <details id="diff-selected" hidden>
-              <summary>선택한 배지 나란히 보기</summary>
+              <summary>선택한 배지 나란히 보기 · 슬라이더 비교</summary>
               <div class="badge-pair"></div>
             </details>
             <ul id="diff-list" hidden></ul>
@@ -111,6 +111,17 @@
     <dialog aria-label="배지 설정"></dialog>
   </main>
   <footer class="wrap">Korea Univ Badge <a href="https://github.com/leejongyoung/korea-univ-badge/issues">누락·오류 제보</a></footer>
+  <template id="pair-view">
+    <div class="pair-labels">
+      <b></b><button type="button" disabled>슬라이더 비교</button><b></b>
+    </div>
+    <div class="pair-media">
+      <div class="wipe" hidden>
+        <span aria-hidden="true"></span>
+        <input type="range" min="0" max="100" value="50">
+      </div>
+    </div>
+  </template>
   <template id="row"><li><button class="row"><span class="identity"><strong></strong><small></small></span><img alt="" loading="lazy"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></svg></button></li></template>
   <script type="application/json" id="catalog">@@CATALOG@@</script>
 </body>

@@ -47,6 +47,7 @@ const diffButtons = document.querySelectorAll('[data-diff]');
 const diffList = $('#diff-list');
 const diffSelected = $('#diff-selected');
 const preferredFiles = new Map();
+const splitPositions = new Map();
 const diffFrom = $('#diff-from');
 const diffTo = $('#diff-to');
 const diffSwap = $('#diff-swap');
@@ -193,7 +194,45 @@ function differenceMap(before, after) {
   return canvas;
 }
 
-function highlightImages(grid, comparePixels) {
+function enableSlider(grid, images, item, file) {
+  const button = grid.querySelector('.pair-labels button');
+  const media = grid.querySelector('.pair-media');
+  const wipe = media.querySelector('.wipe');
+  const range = wipe.querySelector('input');
+  const [left, right] = grid.querySelectorAll('.pair-labels b');
+  const frames = media.querySelectorAll('.preview');
+  const width = Math.max(images[0].naturalWidth, images[1].naturalWidth);
+  const height = Math.max(images[0].naturalHeight, images[1].naturalHeight);
+  // Both images share a scale and origin, even when their dimensions differ.
+  media.style.setProperty('--ratio', `${width} / ${height}`);
+  for (const image of images) {
+    image.style.setProperty('--share', `${100 * image.naturalWidth / width}%`);
+  }
+  range.setAttribute('aria-label', `${item.name} ${file} 비교 경계`);
+  function move() {
+    const position = range.valueAsNumber;
+    splitPositions.set(item.id, position);
+    media.style.setProperty('--split', `${position}%`);
+    range.setAttribute('aria-valuetext', `${left.textContent} ${position}%, ${right.textContent} ${100 - position}%`);
+  }
+  function setMode(active) {
+    button.textContent = active ? '나란히 보기' : '슬라이더 비교';
+    media.classList.toggle('sliding', active);
+    for (const frame of frames) frame.inert = active;
+    wipe.hidden = !active;
+    if (active) move();
+    else splitPositions.delete(item.id);
+  }
+  button.disabled = false;
+  button.addEventListener('click', () => setMode(wipe.hidden));
+  range.addEventListener('input', move);
+  if (splitPositions.has(item.id)) {
+    range.value = splitPositions.get(item.id);
+    setMode(true);
+  }
+}
+
+function prepareImages(grid, comparePixels, item, file) {
   const status = document.createElement('div');
   status.className = 'image-diff';
   status.setAttribute('role', 'status');
@@ -205,6 +244,7 @@ function highlightImages(grid, comparePixels) {
   let loaded = 0;
   function ready() {
     if (++loaded !== 2 || !status.isConnected) return;
+    enableSlider(grid, images, item, file);
     let map;
     try {
       if (comparePixels) map = differenceMap(images[0], images[1]);
@@ -229,14 +269,15 @@ function highlightImages(grid, comparePixels) {
 function renderPair(grid, before, after, file) {
   const from = diffFrom.value;
   const to = diffTo.value;
-  const left = document.createElement('b');
-  const right = document.createElement('b');
+  const view = $('#pair-view').content.cloneNode(true);
+  const [left, right] = view.querySelectorAll('b');
   left.textContent = `기준 · ${from}`;
   right.textContent = `대상 · ${to}`;
   const comparePixels = catalog.svgRevisions[from][before.id]?.[file] !== catalog.svgRevisions[to][after.id]?.[file];
-  grid.replaceChildren(left, right, pairImage(before, from, file, comparePixels),
-    pairImage(after, to, file, comparePixels), badgeLink(before, from, after), badgeLink(after, to, before));
-  highlightImages(grid, comparePixels);
+  view.querySelector('.pair-media').prepend(pairImage(before, from, file, comparePixels),
+    pairImage(after, to, file, comparePixels));
+  grid.replaceChildren(view, badgeLink(before, from, after), badgeLink(after, to, before));
+  prepareImages(grid, comparePixels, after, file);
   for (const [key, label] of Object.entries(infoLabels)) {
     if (before[key] === after[key]) continue;
     for (const [item, peer] of [[before, after], [after, before]]) {
