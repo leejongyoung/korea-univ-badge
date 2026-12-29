@@ -14,6 +14,10 @@ const style = $('#style');
 const version = $('#version');
 const selects = [group, region, sort, style, version];
 const preview = $('#preview');
+const download = $('#download');
+const failure = $('#failure');
+const loading = $('#loading');
+let asset;
 const code = $('#code');
 const feedback = $('#feedback');
 const pageSize = 12;
@@ -97,19 +101,75 @@ function updateCode(url, label) {
   feedback.textContent = '';
 }
 
-preview.addEventListener('load', () => {
-  preview.width = Math.round(preview.naturalWidth * 1.5);
-  preview.hidden = false;
-  $('#failure').hidden = true;
-});
-preview.addEventListener('error', () => {
+function rawURL(path) {
+  return `${catalog.rawRoot}/${version.value}/badges/${path}`;
+}
+
+function assetURL(path) {
+  return version.value === 'main' ? `badges/${path}` : rawURL(path);
+}
+
+function clearPreview() {
+  asset?.controller.abort();
+  asset = null;
+  download.removeAttribute('href');
+  download.setAttribute('aria-disabled', 'true');
   preview.hidden = true;
-  $('#failure').hidden = false;
-});
+  if (preview.src.startsWith('blob:')) URL.revokeObjectURL(preview.src);
+  preview.removeAttribute('src');
+}
+
+async function loadPreview(path, file) {
+  const source = assetURL(path);
+  if (asset?.source === source) return;
+  clearPreview();
+  const controller = new AbortController();
+  const { signal } = controller;
+  asset = { source, controller };
+  loading.hidden = false;
+  failure.hidden = true;
+  const ref = version.value;
+  download.download = ref === 'main' ? `${selected.id}-${file}` : `${selected.id}-${ref}-${file}`;
+  try {
+    if (ref === 'main') {
+      preview.src = source;
+    } else {
+      // Cross-origin links ignore download. Share the exact tagged bytes with the preview.
+      const response = await fetch(source, { signal });
+      if (!response.ok) throw new DOMException(`HTTP ${response.status}`, 'NetworkError');
+      const svg = await response.blob();
+      if (signal.aborted) return;
+      preview.src = URL.createObjectURL(svg);
+    }
+    await preview.decode();
+  } catch (error) {
+    if (signal.aborted) return;
+    if (!(error instanceof TypeError || error instanceof DOMException)) throw error;
+    clearPreview();
+    loading.hidden = true;
+    failure.hidden = false;
+    return;
+  }
+  if (signal.aborted) return;
+  preview.width = Math.round(preview.naturalWidth * 1.5);
+  loading.hidden = true;
+  preview.hidden = false;
+  download.href = preview.src;
+  download.removeAttribute('aria-disabled');
+}
+
+function setThumbnail(img, item) {
+  img.style.visibility = 'hidden';
+  img.onload = () => { img.style.visibility = ''; };
+  img.src = assetURL(`${item.id}/flat.svg`);
+}
 
 function updatePreview() {
   saveSelection();
-  if (!selected) return;
+  if (!selected) {
+    clearPreview();
+    return;
+  }
   const suffix = color === catalog.defaultColor ? '' : '-' + color;
   const file = `${style.value}${suffix}.svg`;
   const path = `${selected.id}/${file}`;
@@ -118,15 +178,9 @@ function updatePreview() {
   $('#details').textContent = `${selected.kind} · ${selected.symbol}`;
   $('#color-name').textContent = colorNames[color];
   $('#colors [value="brand"]').parentElement.style.setProperty('--color', selected.brand);
-  preview.alt = `${label} · ${style.value} · ${colorNames[color]}`;
-  if (preview.getAttribute('src') !== `badges/${path}`) {
-    preview.hidden = true;
-    $('#failure').hidden = true;
-    preview.src = `badges/${path}`;
-  }
-  $('#download').href = preview.src;
-  $('#download').download = `${selected.id}-${file}`;
-  updateCode(`${catalog.rawRoot}/${version.value}/badges/${path}`, label);
+  preview.alt = `${label} · ${version.value} · ${style.value} · ${colorNames[color]}`;
+  loadPreview(path, file);
+  updateCode(rawURL(path), label);
 }
 
 function mark(button, active) {
@@ -154,7 +208,7 @@ function appendRows(count = pageSize) {
     mark(button, item === selected);
     button.querySelector('strong').textContent = item.name;
     button.querySelector('small').textContent = `${item.kind} · ${item.id}`;
-    button.querySelector('img').src = `badges/${item.id}/flat.svg`;
+    setThumbnail(button.querySelector('img'), item);
     button.addEventListener('click', () => choose(item, button));
     list.append(row);
   }
@@ -179,7 +233,11 @@ search.addEventListener('input', event => { if (!event.isComposing) filter(); })
 search.addEventListener('compositionend', () => filter());
 for (const select of [group, region, sort]) select.addEventListener('change', () => filter());
 style.addEventListener('change', updatePreview);
-version.addEventListener('change', updatePreview);
+version.addEventListener('change', () => {
+  updatePreview();
+  list.querySelectorAll('img').forEach((img, i) => setThumbnail(img, matches[i]));
+});
+$('#retry').addEventListener('click', updatePreview);
 for (const button of formats) button.addEventListener('click', () => {
   format = button.dataset.format;
   updatePreview();

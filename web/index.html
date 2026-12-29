@@ -49,11 +49,15 @@
             <a id="download" download aria-label="SVG 다운로드"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg> SVG</a>
             <button id="close" aria-label="배지 설정 닫기"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 5l14 14M19 5 5 19"/></svg></button>
           </div>
-          <div class="preview"><img id="preview" alt=""><span id="failure" role="alert" hidden>이미지를 불러오지 못했습니다.</span></div>
+          <div class="preview">
+            <img id="preview" alt="" hidden>
+            <span id="loading" role="status" hidden>배지를 불러오는 중…</span>
+            <span id="failure" role="alert" hidden>이 버전의 배지를 불러올 수 없습니다. <button id="retry">다시 시도</button></span>
+          </div>
           <p id="details"></p>
           <div class="options">
             <label>스타일<select id="style"></select></label>
-            <label>복사 버전
+            <label>배지 버전
               <select id="version">
                 <option value="main">main · 최신</option>
               </select>

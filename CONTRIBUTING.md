@@ -36,7 +36,7 @@ python3 scripts/build_pages.py
 python3 -m http.server 8001 --bind 127.0.0.1 --directory _site
 ```
 
-[로컬 페이지](http://127.0.0.1:8001/)에서 검색·분류·지역, 빈 결과 초기화, 학교 기본색·스타일 변경과 모바일 설정 창을 확인합니다. `main`과 `v1.0.0` 각각에서 Markdown·HTML·URL을 복사하고 새로고침 후에도 복사 버전이 유지되는지 확인하세요. 자동 복사가 차단되면 선택된 코드를 직접 복사하세요. 미리보기와 SVG 저장에는 로컬 빌드 파일을 쓰고, 복사한 주소는 선택한 GitHub 브랜치 또는 태그를 가리킵니다.
+[로컬 페이지](http://127.0.0.1:8001/)에서 검색·분류·지역, 빈 결과 초기화, 학교 기본색·스타일 변경과 모바일 설정 창을 확인합니다. `main`은 로컬 빌드 파일을, 정식판은 GitHub 태그의 SVG를 표시하고 저장합니다. 각 버전에서 미리보기와 저장 파일을 비교하고 Markdown·HTML·URL 복사 및 새로고침 후 버전 복원을 확인하세요. 정식판 파일을 불러오지 못하면 이전 파일을 저장할 수 없어야 합니다. 자동 복사가 차단되면 선택된 코드를 직접 복사하세요.
 
 저장소 관리자는 첫 게시 전에 **Settings → Pages → Build and deployment → Source → GitHub Actions**를 선택합니다. PR에서는 검증과 빌드만 합니다. `main`에 푸시하거나 **Actions → Verify badges → Run workflow**에서 `main`을 선택하면 검증 성공 후 `_site/`만 게시합니다. `_site/`는 커밋하지 않습니다.
 
