@@ -82,6 +82,27 @@ class ReleaseVersionsTests(unittest.TestCase):
         self.assertNotEqual(revisions[tags[0]]['sample-id'], revisions[tags[1]]['sample-id'])
         self.assertEqual(revisions[tags[3]], revisions['main'])
         self.assertEqual(set(revisions[tags[0]]), {'sample-id'})
+        self.assertEqual(set(revisions[tags[0]]['sample-id']), {'outline-navy.svg'})
+
+    def test_changed_variants_distinguish_absent_files_and_shared_images(self):
+        root = self.source.parent
+        folder = root / 'badges' / 'example'
+        folder.mkdir(parents=True)
+        subprocess.run(['git', 'init', '-q'], cwd=root, check=True)
+        for name in ('flat.svg', 'outline.svg'):
+            (folder / name).write_text('original')
+        subprocess.run(['git', 'update-index', '--add', 'badges/example/flat.svg',
+                        'badges/example/outline.svg'], cwd=root, check=True)
+        tree = subprocess.check_output(['git', 'write-tree'], cwd=root, text=True).strip()
+        subprocess.run(['git', 'tag', 'v1.0.0', tree], cwd=root, check=True)
+        for name in ('flat.svg', 'outline.svg', 'flat-red.svg'):
+            (folder / name).write_text('new')
+        subprocess.run(['git', 'update-index', '--add', 'badges/example/flat-red.svg'], cwd=root, check=True)
+        with patch.object(build_pages, 'ROOT', root):
+            files = build_pages.svg_revisions(['v1.0.0'])['v1.0.0']['example']
+        self.assertIsNone(files['flat-red.svg'])
+        self.assertIsNotNone(files['flat.svg'])
+        self.assertEqual(files['flat.svg'], files['outline.svg'])
 
     def test_corrupt_remote_response_stops_build(self):
         self.source.write_text('[', encoding='utf-8')

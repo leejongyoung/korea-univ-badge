@@ -81,7 +81,7 @@ def search_catalog(versions):
 
 
 def svg_revisions(versions):
-    """Give matching SVG sets the same number, including after a revert."""
+    """Keep per-file identities so the viewer can show the variant that changed."""
     revisions = {'main': {}}
     numbers = {}
     for tag in versions:
@@ -90,14 +90,16 @@ def svg_revisions(versions):
         raw = subprocess.check_output(
             ['git', 'diff', '--raw', '--no-abbrev', '--no-renames', '-z',
              f'refs/tags/{tag}', '--', 'badges/'], cwd=ROOT)
-        changes = {}
+        changes = revisions[tag] = {}
         fields = iter(raw.split(b'\0'))
         for header, path in zip(fields, fields):
             match = re.fullmatch(rb'badges/([a-z0-9_-]+)/([^/]+\.svg)', path)
             if match:
-                changes.setdefault(match[1].decode('ascii'), []).append((match[2], header.split()[2]))
-        revisions[tag] = {key: numbers.setdefault(tuple(files), len(numbers))
-                          for key, files in changes.items()}
+                files = changes.setdefault(match[1].decode('ascii'), {})
+                blob = header.split()[2]
+                # A missing key matches main; null means the tag lacked the file.
+                revision = None if header.endswith(b' A') else numbers.setdefault(blob, len(numbers))
+                files[match[2].decode('utf-8')] = revision
     return revisions
 
 

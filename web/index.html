@@ -6,8 +6,8 @@
   <meta name="description" content="대한민국 대학 SVG 배지를 검색하고 스타일과 색상을 골라 Markdown, HTML 또는 이미지 URL로 복사하세요.">
   <title>대학교 배지 찾기 · Korea Univ Badge</title>
   <link rel="icon" href="icon.svg">
-  <link rel="stylesheet" href="site.css?catalog=5">
-  <script defer src="app.js?catalog=5"></script>
+  <link rel="stylesheet" href="site.css?catalog=6">
+  <script defer src="app.js?catalog=6"></script>
 </head>
 <body>
   <a class="skip" href="#search">검색으로 건너뛰기</a>
@@ -61,6 +61,10 @@
               <button data-diff="removed" aria-expanded="false" aria-controls="diff-list">삭제 <strong></strong></button>
             </div>
             <p id="diff-empty" hidden></p>
+            <details id="diff-selected" hidden>
+              <summary>선택한 배지 나란히 보기</summary>
+              <div class="badge-pair"></div>
+            </details>
             <ul id="diff-list" hidden></ul>
           </section>
           <div class="history-links">

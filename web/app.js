@@ -45,6 +45,8 @@ for (const item of catalog.items) {
 
 const diffButtons = document.querySelectorAll('[data-diff]');
 const diffList = $('#diff-list');
+const diffSelected = $('#diff-selected');
+const preferredFiles = new Map();
 const diffFrom = $('#diff-from');
 const diffTo = $('#diff-to');
 const diffSwap = $('#diff-swap');
@@ -75,8 +77,15 @@ function compareBadges(from, to) {
     }
     before.delete(id);
     // Equal search records share an index. Compare SVGs independently of metadata.
-    const svg = catalog.svgRevisions[from][id] !== catalog.svgRevisions[to][id];
-    if (index !== after || svg) diff.changed.push({ before: index, after, svg });
+    const left = catalog.svgRevisions[from][id];
+    const right = catalog.svgRevisions[to][id];
+    if (index === after && !left && !right) continue;
+    const files = [...new Set([...Object.keys(left || {}), ...Object.keys(right || {})])]
+      .filter(file => left?.[file] !== right?.[file]).sort();
+    // Skip legacy spellings when the same image is available by its regular name.
+    const variants = files.filter(file => !/-(abbr|agency|univ)\.svg$/.test(file)
+      || !files.includes(file.replace(/-(abbr|agency|univ)\.svg$/, '.svg')));
+    if (index !== after || variants.length) diff.changed.push({ before: index, after, files: variants });
   }
   diff.removed = Array.from(before.values());
   return diff;
@@ -92,13 +101,96 @@ function badgeLink(item, ref) {
   return link;
 }
 
+const infoLabels = { short: '약칭', en: '영문명', abbr: '영문 약칭', kind: '유형', group: '분류',
+  region: '지역', symbol: '심벌', note: '안내', brand: '기본색' };
+
+function pairImage(item, ref, file) {
+  const frame = document.createElement('div');
+  frame.className = 'preview';
+  if (catalog.svgRevisions[ref][item.id]?.[file] === null) {
+    frame.textContent = '이 버전에 없음';
+    return frame;
+  }
+  const link = document.createElement('a');
+  const path = `${item.id}/${encodeURIComponent(file)}`;
+  // Compatibility filenames are available in Git, not in the Pages preview folder.
+  link.href = /-(abbr|agency|univ)\.svg$/.test(file) ? rawURL(path, ref) : assetURL(path, ref);
+  link.target = '_blank';
+  link.rel = 'noopener';
+  const image = document.createElement('img');
+  image.loading = 'lazy';
+  image.alt = `${item.name} · ${ref} · ${file} 원본 열기 (새 탭)`;
+  image.onerror = () => { frame.textContent = '이미지 로드 실패'; };
+  image.src = link.href;
+  link.append(image);
+  frame.append(link);
+  return frame;
+}
+
+function renderPair(grid, before, after, file) {
+  const from = diffFrom.value;
+  const to = diffTo.value;
+  const left = document.createElement('b');
+  const right = document.createElement('b');
+  left.textContent = `기준 · ${from}`;
+  right.textContent = `대상 · ${to}`;
+  grid.replaceChildren(left, right, pairImage(before, from, file), pairImage(after, to, file),
+    badgeLink(before, from), badgeLink(after, to));
+  for (const [key, label] of Object.entries(infoLabels)) {
+    if (before[key] === after[key]) continue;
+    for (const item of [before, after]) {
+      const field = document.createElement('small');
+      field.textContent = `${label}: ${item[key] || '없음'}`;
+      grid.append(field);
+    }
+  }
+}
+
+function showSelectedPair() {
+  const grid = diffSelected.querySelector('.badge-pair');
+  const available = selected && !$('#diff-empty').hidden && diffFrom.value && diffFrom.value !== diffTo.value;
+  const index = available ? catalog.indexes[diffTo.value].find(i => catalog.items[i].id === selected.id) : undefined;
+  diffSelected.hidden = index === undefined;
+  if (diffSelected.hidden || !diffSelected.open) {
+    grid.replaceChildren();
+    return;
+  }
+  // With no differences, the common row belongs to both endpoints, not necessarily the search version.
+  const item = catalog.items[index];
+  renderPair(grid, item, item, 'flat.svg');
+}
+
+diffSelected.addEventListener('toggle', showSelectedPair);
+
 function diffRow(kind, entry, ref, previous) {
   const row = document.createElement('li');
   if (kind === 'changed') {
+    const before = catalog.items[entry.before];
+    const after = catalog.items[entry.after];
+    const heading = document.createElement('div');
+    heading.className = 'pair-heading';
     const reason = document.createElement('small');
-    reason.textContent = entry.before === entry.after ? 'SVG 변경' : entry.svg ? '정보·SVG 변경' : '정보 변경';
-    row.append(reason, badgeLink(catalog.items[entry.before], previous), ' → ',
-      badgeLink(catalog.items[entry.after], ref));
+    reason.textContent = before === after ? 'SVG 변경' : entry.files.length ? '정보·SVG 변경' : '정보 변경';
+    heading.append(reason);
+    const grid = document.createElement('div');
+    grid.className = 'badge-pair';
+    const preferred = preferredFiles.get(after.id) || 'flat.svg';
+    const file = entry.files.includes(preferred) ? preferred : entry.files[0] || 'flat.svg';
+    if (entry.files.length > 1) {
+      const variants = document.createElement('select');
+      variants.setAttribute('aria-label', `${after.name} 변경된 SVG 선택`);
+      for (const name of entry.files) variants.add(new Option(name, name));
+      variants.value = file;
+      variants.addEventListener('change', () => {
+        preferredFiles.set(after.id, variants.value);
+        renderPair(grid, before, after, variants.value);
+      });
+      heading.append(variants);
+    } else {
+      heading.append(file);
+    }
+    renderPair(grid, before, after, file);
+    row.append(heading, grid);
   } else {
     row.append(badgeLink(catalog.items[entry], kind === 'removed' ? previous : ref));
   }
@@ -135,11 +227,13 @@ function showBadgeChanges(from, to) {
   empty.hidden = Boolean(comparison.added.length || comparison.changed.length || comparison.removed.length);
   empty.textContent = from === to ? '같은 버전입니다. 다른 버전을 선택해 비교하세요.'
     : '추가·변경·삭제된 배지가 없습니다.';
-  showDiffList();
+  const wasComparing = diffList.querySelector('.badge-pair') && comparison.changed.length;
+  showDiffList(wasComparing ? 'changed' : null);
 }
 
 function changeComparison(from, to) {
   showBadgeChanges(from, to);
+  showSelectedPair();
   saveSelection();
 }
 
@@ -250,12 +344,12 @@ function updateCode(url, label) {
   feedback.textContent = '';
 }
 
-function rawURL(path) {
-  return `${catalog.rawRoot}/${version.value}/badges/${path}`;
+function rawURL(path, ref = version.value) {
+  return `${catalog.rawRoot}/${ref}/badges/${path}`;
 }
 
-function assetURL(path) {
-  return version.value === 'main' ? `badges/${path}` : rawURL(path);
+function assetURL(path, ref = version.value) {
+  return ref === 'main' ? `badges/${path}` : rawURL(path, ref);
 }
 
 function clearPreview() {
@@ -340,6 +434,7 @@ function mark(button, active) {
 function choose(item, button) {
   mark(list.querySelector('[aria-pressed=true]'), false);
   selected = item;
+  showSelectedPair();
   mark(button, true);
   updatePreview();
   if (compact.matches) {
@@ -370,6 +465,7 @@ function filter(preferredId) {
     && (!region.value || item.region === region.value) && terms.every(term => item.search.includes(term)));
   if (sort.value === 'featured') matches.sort((a, b) => a.rank - b.rank);
   selected = matches.find(item => item.id === preferredId) || matches[0];
+  showSelectedPair();
   $('#count').textContent = `${matches.length}개`;
   $('#empty').hidden = Boolean(selected);
   editor.hidden = !selected;
