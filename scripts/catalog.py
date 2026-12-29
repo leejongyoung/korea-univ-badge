@@ -9,7 +9,7 @@ from unicodedata import normalize
 from generate import COLOR_THEMES, ROOT, STYLES, load_universities
 
 INDEX = ROOT / 'docs/index.md'
-RAW = 'https://raw.githubusercontent.com/leejongyoung/korea-univ-badge/main/badges'
+RAW_ROOT = 'https://raw.githubusercontent.com/leejongyoung/korea-univ-badge'
 DEFAULT = 'brand'
 
 
@@ -69,7 +69,7 @@ def main():
         if not all(term in fields for term in terms):
             continue
         found = True
-        url = f"{RAW}/{r['id']}/{args.style}{suffix}.svg"
+        url = f"{RAW_ROOT}/main/badges/{r['id']}/{args.style}{suffix}.svg"
         if args.format == 'markdown':
             print(f'![{label}]({url})')
         elif args.format == 'html':

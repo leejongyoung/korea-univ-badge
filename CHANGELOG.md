@@ -4,6 +4,8 @@
 
 ## 미출시
 
+- 웹에서 Markdown·HTML·URL 복사 시 `main`과 `v1.0.0`을 선택할 수 있습니다. 공유 주소에도 복사 버전이 유지됩니다.
+
 ## v1.0.0
 
 2026-12-29 · 첫 정식판 · [배지 169개](docs/index.md) · [웹 검색](https://leejongyoung.github.io/korea-univ-badge/)

@@ -11,6 +11,8 @@ const list = $('#results');
 const editor = $('#editor');
 const dialog = $('dialog');
 const style = $('#style');
+const version = $('#version');
+const selects = [group, region, sort, style, version];
 const preview = $('#preview');
 const code = $('#code');
 const feedback = $('#feedback');
@@ -39,7 +41,7 @@ for (const select of [group, region]) {
   for (const value of [...values].sort()) select.add(new Option(value, value));
 }
 for (const name of catalog.styles) style.add(new Option(name, name));
-for (const select of [group, region, sort, style]) {
+for (const select of selects) {
   const value = params.get(select.id);
   if (Array.from(select.options).some(opt => opt.value === value)) select.value = value;
 }
@@ -48,7 +50,7 @@ search.value = (params.get('q') || '').slice(0, search.maxLength);
 function saveSelection() {
   const next = new URLSearchParams();
   if (search.value) next.set('q', search.value);
-  for (const select of [group, region, sort, style]) {
+  for (const select of selects) {
     if (select.selectedIndex > 0) next.set(select.id, select.value);
   }
   if (selected && selected !== matches[0]) next.set('id', selected.id);
@@ -123,7 +125,7 @@ function updatePreview() {
   }
   $('#download').href = preview.src;
   $('#download').download = `${selected.id}-${file}`;
-  updateCode(`${catalog.raw}/${path}`, label);
+  updateCode(`${catalog.rawRoot}/${version.value}/badges/${path}`, label);
 }
 
 function mark(button, active) {
@@ -176,6 +178,7 @@ search.addEventListener('input', event => { if (!event.isComposing) filter(); })
 search.addEventListener('compositionend', () => filter());
 for (const select of [group, region, sort]) select.addEventListener('change', () => filter());
 style.addEventListener('change', updatePreview);
+version.addEventListener('change', updatePreview);
 for (const button of formats) button.addEventListener('click', () => {
   format = button.dataset.format;
   updatePreview();

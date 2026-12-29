@@ -67,7 +67,8 @@ small, #details, .rights, #feedback, footer { font-size: 13px; color: var(--mute
 #preview { display: block; max-width: 100%; height: auto; max-height: 72px; object-fit: contain }
 #details { margin: 9px 0 18px; text-align: center }
 .options, legend { font-size: 14px; font-weight: 650 }
-#style { width: 64%; min-height: 40px; border-radius: 9px; font-size: 14px }
+.options label { flex: 1; min-width: 0 }
+.options select { display: block; margin-top: 6px; width: 100%; min-height: 40px; border-radius: 9px; font-size: 14px; padding-inline: 10px 28px; background-position: right 8px center }
 fieldset { border: none; min-width: 0; margin: 16px 0 19px }
 #color-name { margin-left: 6px; font-size: 13px; font-weight: 450; color: var(--muted) }
 #colors { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0 0 -3px }
@@ -136,6 +137,7 @@ footer { padding-block: 24px; border-top: 1px solid var(--line) }
   nav { gap: 10px }
   .brand { font-size: 15px }
   #editor { padding: 14px }
+  .options { flex-direction: column; align-items: stretch; gap: 8px }
 }
 @media (forced-colors: active) {
   .swatch input { opacity: 1; appearance: auto }
