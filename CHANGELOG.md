@@ -4,6 +4,15 @@
 
 ## 미출시
 
+## v1.14.0
+
+2026-12-31 · [웹에서 v1.14.0 대학 배지 검색](https://leejongyoung.github.io/korea-univ-badge/?version=v1.14.0)
+
+- CLI에 `--list-colors`·`--list-styles` 옵션을 추가해 색상 HEX 값과 스타일 이름을 바로 확인할 수 있습니다.
+- 색상 버튼에 마우스를 올렸을 때 HEX 값이 툴팁에 표시됩니다. 학교 기본색은 HEX 대신 '학교 기본색'을 표시합니다.
+
+이번 버전은 웹·CLI 기능만 바뀌었습니다. 기존 배지와 주소는 그대로 사용할 수 있습니다.
+
 ## v1.13.0
 
 2026-12-31 · [웹에서 v1.13.0 대학 배지 검색](https://leejongyoung.github.io/korea-univ-badge/?version=v1.13.0)
