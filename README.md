@@ -65,6 +65,8 @@
 python3 scripts/catalog.py 카이스트
 python3 scripts/catalog.py '인천 인하공전' --format markdown --color navy
 python3 scripts/catalog.py SNU --style outline --format html
+python3 scripts/catalog.py --list-colors
+python3 scripts/catalog.py --list-styles
 ```
 
 검색어를 생략하면 전체 목록을 출력합니다. 공백으로 나눈 단어를 모두 포함하는 항목을 찾으며 영문 대소문자를 구분하지 않습니다. 여러 건이면 각 결과가 한 줄씩 나옵니다. `--format url`로 주소만 출력할 수도 있습니다.
