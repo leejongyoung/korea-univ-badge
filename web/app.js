@@ -608,7 +608,8 @@ function saveSelection() {
 for (const name of Object.keys(catalog.colors)) {
   const label = document.createElement('label');
   label.className = 'swatch';
-  label.title = colorNames[name];
+  const hex = catalog.colors[name];
+  label.title = name === 'brand' ? colorNames.brand : `${colorNames[name]} (${hex})`;
   const radio = document.createElement('input');
   radio.type = 'radio';
   radio.name = 'color';
