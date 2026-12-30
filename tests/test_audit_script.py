@@ -1,13 +1,19 @@
 """감사 스크립트의 검색어 매핑과 출처 기록 일관성 검증."""
 
 import ast
+import importlib.util
 import json
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[1]
 SCRIPT = ROOT / "scripts" / "audit_logo_sources.py"
 SOURCES = ROOT / "docs" / "logo-sources.json"
+
+spec = importlib.util.spec_from_file_location("audit_logo_sources", SCRIPT)
+audit = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(audit)
 
 
 class SearchTermsTests(unittest.TestCase):
@@ -53,6 +59,44 @@ class SourcesConsistencyTests(unittest.TestCase):
             if item.get("license_as_listed") == "Public domain":
                 self.assertTrue(item["reuse_permission_confirmed"],
                                 f"{item['id']} 퍼블릭 도메인인데 허락 미확인")
+
+
+class FetchUrlsTests(unittest.TestCase):
+    def test_parses_url_map_from_fetch_script(self):
+        urls = audit.fetch_urls()
+        self.assertIn("snu", urls)
+        self.assertTrue(urls["snu"].startswith("https://upload.wikimedia.org/"))
+        self.assertTrue(all(v.startswith("https://") for v in urls.values()))
+
+    def test_matches_local_logo_files(self):
+        urls = audit.fetch_urls()
+        for univ_id in urls:
+            path = audit.LOGOS_DIR / f"{univ_id}.svg"
+            self.assertTrue(path.exists(), f"{univ_id} 로고 파일이 없습니다")
+
+
+class SearchCommonsTests(unittest.TestCase):
+    def test_returns_titles_for_matching_keyword(self):
+        with patch.object(audit, "fetch", return_value=json.dumps({
+            "query": {"search": [{"title": "File:Logo of Test.svg"}]},
+        }).encode()):
+            self.assertEqual(audit.search_commons("Test"), ["File:Logo of Test.svg"])
+
+    def test_returns_empty_on_no_results(self):
+        with patch.object(audit, "fetch", return_value=json.dumps({"query": {}}).encode()):
+            self.assertEqual(audit.search_commons("없는 학교"), [])
+
+    def test_file_url_extracts_upload_url(self):
+        with patch.object(audit, "fetch", return_value=json.dumps({
+            "query": {"pages": {"1": {"imageinfo": [{"url": "https://upload.wikimedia.org/x.svg"}]}}},
+        }).encode()):
+            self.assertEqual(audit.file_url("File:X.svg"), "https://upload.wikimedia.org/x.svg")
+
+    def test_file_url_returns_none_when_missing(self):
+        with patch.object(audit, "fetch", return_value=json.dumps({
+            "query": {"pages": {"-1": {"title": "없음"}}},
+        }).encode()):
+            self.assertIsNone(audit.file_url("File:없음.svg"))
 
 
 if __name__ == "__main__":
