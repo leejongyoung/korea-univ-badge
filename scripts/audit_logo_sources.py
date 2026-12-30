@@ -20,6 +20,18 @@ LOGOS_DIR = ROOT / "assets" / "logos"
 SOURCES = ROOT / "docs" / "logo-sources.json"
 FETCH_SCRIPT = ROOT / "scripts" / "fetch_official_logos.py"
 
+# 원본 URL이 404가 된 학교의 Commons 검색어. 제목 검색이 실패하면
+# 이 목록으로 새 경로를 탐색한다.
+SEARCH_TERMS = {
+    "yu": "Yeungnam University Logo",
+    "gist": "GWANGJU INSTITUTE OF SCIENCE AND TECHNOLOGY",
+    "kentech": "KOREA INSTITUTE OF ENERGY TECHNOLOGY",
+    "kangwon": "kangwon national university",
+    "kyonggi": "Kyonggi University",
+    "inu": "INCHEON NATIONAL UNIVERSITY",
+    "unist": "유니스트 로고",
+}
+
 HEADERS = {
     "User-Agent": (
         "KoreaUnivBadgeBot/1.0 (https://github.com/leejongyoung/korea-univ-badge; "
@@ -110,8 +122,10 @@ def main() -> int:
         except Exception:
             pass
 
-        # 새 경로 탐색
-        for keyword in (univ_id.title(), univ_id.title().replace("Nu", " National University")):
+        # 새 경로 탐색 — 내장 검색어를 우선 사용
+        keywords = ([SEARCH_TERMS[univ_id]] if univ_id in SEARCH_TERMS else []) + \
+                   [univ_id.title(), univ_id.title().replace("Nu", " National University")]
+        for keyword in keywords:
             try:
                 titles = search_commons(keyword)
             except Exception:
