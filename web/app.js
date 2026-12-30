@@ -594,10 +594,8 @@ function saveSelection() {
   for (const select of selects) {
     if (select.selectedIndex > 0) next.set(select.id, select.value);
   }
-  if (!diffReset.disabled) {
-    next.set('from', diffFrom.value);
-    next.set('to', diffTo.value);
-  }
+  next.set('from', diffFrom.value);
+  next.set('to', diffTo.value);
   if (selected && selected !== matches[0]) next.set('id', selected.id);
   if (color !== catalog.defaultColor) next.set('color', color);
   if (format !== 'markdown') next.set('format', format);
