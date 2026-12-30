@@ -60,6 +60,18 @@ class SourcesConsistencyTests(unittest.TestCase):
                 self.assertTrue(item["reuse_permission_confirmed"],
                                 f"{item['id']} 퍼블릭 도메인인데 허락 미확인")
 
+    def test_unresolved_ids_reference_known_items(self):
+        ids = {item["id"] for item in self.load_sources()["items"]}
+        unresolved = self.load_sources().get("unresolved", [])
+        self.assertIsInstance(unresolved, list)
+        for entry in unresolved:
+            self.assertIn(entry["id"], ids, f"{entry['id']}가 출처 기록에 없습니다")
+            self.assertTrue(entry.get("note", "").strip(), f"{entry['id']} 설명이 비어 있습니다")
+
+    def test_unresolved_ids_are_unique(self):
+        ids = [entry["id"] for entry in self.load_sources().get("unresolved", [])]
+        self.assertEqual(len(ids), len(set(ids)))
+
 
 class FetchUrlsTests(unittest.TestCase):
     def test_parses_url_map_from_fetch_script(self):
