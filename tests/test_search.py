@@ -35,6 +35,14 @@ class SearchTests(unittest.TestCase):
         result = search('advanced science', '--style', 'outline', '--format', 'html')
         self.assertIn('/kaist/outline.svg" alt="한국과학기술원 KAIST"', result.stdout)
 
+    def test_metadata_flags_list_colors_and_styles(self):
+        colors = search('--list-colors').stdout.splitlines()
+        self.assertEqual(colors[0], 'brand\t(기본)')
+        self.assertIn('blue\t#134f8c', colors)
+        self.assertEqual(len(colors), 7)
+        styles = search('--list-styles').stdout.splitlines()
+        self.assertEqual(styles, ['flat', 'flat-square', 'plastic', 'for-the-badge', 'outline'])
+
     def test_no_match_is_not_successful_empty_output(self):
         result = search('no-such-id-999', '--format', 'url')
         self.assertEqual(result.returncode, 1)

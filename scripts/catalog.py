@@ -48,7 +48,18 @@ def main():
     parser.add_argument('--style', choices=STYLES, default='flat')
     parser.add_argument('--color', choices=(DEFAULT, *COLOR_THEMES), default=DEFAULT)
     parser.add_argument('--format', choices=('list', 'url', 'markdown', 'html'), default='list')
+    parser.add_argument('--list-colors', action='store_true', help='사용 가능한 색상 테마와 HEX 값')
+    parser.add_argument('--list-styles', action='store_true', help='사용 가능한 스타일 목록')
     args = parser.parse_args()
+    if args.list_colors:
+        print(f"{DEFAULT}\t(기본)")
+        for name, theme in COLOR_THEMES.items():
+            print(f"{name}\t{theme['message_color']}")
+        return
+    if args.list_styles:
+        for name in STYLES:
+            print(name)
+        return
     if args.check or args.write_index:
         if args.query:
             parser.error('전체 색인에는 검색어를 지정할 수 없습니다.')
