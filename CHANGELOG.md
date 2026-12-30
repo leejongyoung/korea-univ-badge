@@ -4,6 +4,15 @@
 
 ## 미출시
 
+## v1.16.0
+
+2026-12-31 · [웹에서 v1.16.0 대학 배지 검색](https://leejongyoung.github.io/korea-univ-badge/?version=v1.16.0)
+
+- 검색 CLI에 `--format json`을 추가했습니다. 한 건당 한 줄짜리 JSON 객체로 출력합니다.
+- 웹에 배지 SVG 다운로드 버튼을 추가했습니다. 미리보기와 같은 파일을 내려받습니다.
+
+기존 CLI와 웹 주소는 그대로 사용할 수 있습니다.
+
 ## v1.15.0
 
 2026-12-31 · [웹에서 v1.15.0 대학 배지 검색](https://leejongyoung.github.io/korea-univ-badge/?version=v1.15.0)
