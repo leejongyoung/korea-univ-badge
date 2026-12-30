@@ -26,7 +26,7 @@ def entries(records=None):
 def render_index(rows):
     lines = [
         '# 대학 배지 전체 색인', '',
-        '[사용법과 유형별 미리보기](../README.md) · [심벌 이용 안내](../CONTRIBUTING.md#심벌과-이용-조건)', '',
+        '[사용법과 유형별 미리보기](../README.md) · [심벌 이용 안내](../CONTRIBUTING.md#심벌과-이용-조건) · [로고 출처 기록](logo-attribution.md)', '',
         f'총 {len(rows)}개 항목(캠퍼스 포함). 이름을 누르면 기본 SVG가 열립니다. '
         '공통 심벌은 학교 로고가 아니며, 학교별 이미지에는 합성 도형도 있습니다.', '',
         '<!-- python3 scripts/catalog.py --write-index -->', '',
