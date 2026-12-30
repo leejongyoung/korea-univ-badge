@@ -1,5 +1,12 @@
 #!/usr/bin/env python3
-"""Fetch and clean authentic university logo SVGs."""
+"""Fetch and clean authentic university logo SVGs.
+
+주: 이 스크립트의 URL은 수집 후보입니다. 현재 파일의 출처 증명은
+`docs/logo-sources.json`과 [출처 문서](../docs/logo-attribution.md)가
+대신합니다. 원본이 404를 반환하면 `audit_logo_sources.py`가 새 경로를
+찾아 출처 기록을 갱신합니다. 네트워크에 접속해 기존 파일을 덮어쓰므로
+일반 빌드에서는 실행하지 마세요.
+"""
 
 import time
 import urllib.parse
