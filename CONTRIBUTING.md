@@ -59,6 +59,33 @@ rm "$releases"
 
 저장소의 `GITHUB_TOKEN`으로 만든 Release는 후속 이벤트가 발생하지 않을 수 있습니다. 이때는 **Verify badges → Run workflow → main**을 실행하세요.
 
+## 테스트 작성
+
+테스트는 `tests/`에 둡니다. 표준 라이브러리 `unittest`만 사용합니다. 파일 이름은 `test_*.py`, 클래스는 `unittest.TestCase`를 상속합니다. 외부 의존성이나 네트워크를 필요로 하지 않습니다.
+
+빌드 스크립트를 테스트하려면 `sys.path`에 `scripts/`를 추가합니다.
+
+```python
+import sys
+from pathlib import Path
+from unittest.mock import patch
+
+ROOT = Path(__file__).resolve().parents[1]
+with patch.object(sys, 'path', [str(ROOT / 'scripts'), *sys.path]):
+    import build_pages
+```
+
+데이터 변경을 목업하려면 `patch.object()`로 모듈 변수를 교체합니다. 임시 파일이 필요하면 `tempfile.TemporaryDirectory()`와 `addCleanup()`을 씁니다.
+
+```python
+with patch.object(build_pages, 'records', lambda tag=None: records[tag or 'main']):
+    items, indexes = build_pages.search_catalog(versions)
+```
+
+CLI 동작을 검사하려면 `subprocess.run()`으로 스크립트를 실행하고 반환 코드와 출력을 확인합니다.
+
+실행은 `python3 -m unittest discover -s tests -v` 또는 특정 파일 `python3 -m unittest tests.test_build_pages`로 합니다.
+
 ## 제출 전 검사
 
 ```sh
