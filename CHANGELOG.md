@@ -4,6 +4,15 @@
 
 ## 미출시
 
+## v1.15.0
+
+2026-12-31 · [웹에서 v1.15.0 대학 배지 검색](https://leejongyoung.github.io/korea-univ-badge/?version=v1.15.0)
+
+- 색상 버튼의 HEX 정보를 키보드 포커스에서도 확인할 수 있습니다. 학교 기본색은 선택한 학교의 HEX로 갱신됩니다.
+- 복사하는 HTML 코드에 지연 로딩 속성이 포함됩니다.
+
+이번 버전은 웹 기능만 바뀌었습니다. 기존 배지와 주소는 그대로 사용할 수 있습니다.
+
 ## v1.14.0
 
 2026-12-31 · [웹에서 v1.14.0 대학 배지 검색](https://leejongyoung.github.io/korea-univ-badge/?version=v1.14.0)
