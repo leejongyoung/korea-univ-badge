@@ -25,3 +25,5 @@ python3 scripts/audit_logo_sources.py
 ```
 
 `fetch_official_logos.py`의 URL 목록을 따라가 원본 해시를 대조하고 `logo-sources.json`을 갱신합니다. 원본이 404를 반환하면 Commons 제목 검색으로 새 경로를 찾아 같은 파일을 확인합니다. 요청 간 기본 대기 3초입니다.
+
+스크립트 안의 `SEARCH_TERMS`는 원본 URL이 깨진 학교의 대체 검색어를 담습니다. 새 경로를 확보하면 이 매핑에 추가해 다음 감사부터 자동 교체되게 할 수 있습니다. 매핑에 없는 학교는 ID 기반 제목 검색을 시도합니다.
