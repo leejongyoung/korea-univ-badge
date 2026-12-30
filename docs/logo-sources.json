@@ -1,5 +1,5 @@
 {
-  "description": "수집한 대학 로고의 Wikimedia 원본 대조 기록. 2026-12-31 감사에서 원본 URL과 로고 파일을 해시로 대조했습니다. 404가 된 경로는 새 경로로 교체했습니다.",
+  "description": "수집한 대학 로고의 Wikimedia 원본 대조 기록. 2026-12-31 감사에서 원본 URL과 로고 파일을 해시로 대조했습니다. 404가 된 경로는 새 경로로 교체했습니다. 원본이 Commons에서 사라진 4건(한국교원대·금오공과대·원광대·한국기술교육대)은 아래 미해결 목록에 남겼습니다.",
   "items": [
     {
       "id": "catholic",
@@ -290,12 +290,13 @@
     {
       "id": "wku",
       "source_kind": "wikimedia",
-      "source_url": "https://upload.wikimedia.org/wikipedia/commons/c/cb/Logo_WonKwang_University.svg",
+      "source_url": "https://upload.wikimedia.org/wikipedia/commons/a/ad/Logo_WonKwang_University.svg",
       "local_sha256": "dad0388159f9dd1a5b50e0a9a5362b5f031c78f27e3114a1f4357c033ccc725a",
       "license_as_listed": "Not established",
       "permission_status": "not_verified",
       "reuse_permission_confirmed": false,
-      "checked_on": "2026-12-31"
+      "checked_on": "2026-12-31",
+      "source_title": "File:Logo WonKwang University.svg"
     },
     {
       "id": "yonsei",
@@ -317,6 +318,20 @@
       "reuse_permission_confirmed": false,
       "checked_on": "2026-12-31",
       "source_title": "File:Yeungnam University Logo.svg"
+    }
+  ],
+  "unresolved": [
+    {
+      "id": "knue",
+      "note": "Commons에 원본 SVG 없음(로고타입 PNG만 존재). 공식 사이트 헤더는 텍스트 로고. 출처 기록은 보존."
+    },
+    {
+      "id": "kit",
+      "note": "Commons에 원본 SVG 없음. 공식 사이트 헤더는 래스터 PNG(491x66)만 제공."
+    },
+    {
+      "id": "tukorea",
+      "note": "공식 사이트 헤더 SVG 확보 가능(미반영). 다음 감사에서 검토."
     }
   ]
 }
