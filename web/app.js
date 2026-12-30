@@ -642,7 +642,7 @@ for (const name of Object.keys(catalog.colors)) {
 function updateCode(url, label) {
   if (format === 'html') {
     const escaped = label.replaceAll('&', '&amp;').replaceAll('"', '&quot;').replaceAll('<', '&lt;');
-    code.value = `<img src="${url}" alt="${escaped}">`;
+    code.value = `<img src="${url}" alt="${escaped}" loading="lazy">`;
   } else if (format === 'markdown') {
     code.value = `![${label.replace(/[\\[\]]/g, '\\$&')}](${url})`;
   } else {
