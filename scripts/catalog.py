@@ -3,6 +3,7 @@
 
 import argparse
 from html import escape
+import json
 import sys
 from unicodedata import normalize
 
@@ -47,7 +48,7 @@ def main():
     parser.add_argument('query', nargs='*', help='이름, 약칭, 지역, 분류 또는 ID')
     parser.add_argument('--style', choices=STYLES, default='flat')
     parser.add_argument('--color', choices=(DEFAULT, *COLOR_THEMES), default=DEFAULT)
-    parser.add_argument('--format', choices=('list', 'url', 'markdown', 'html'), default='list')
+    parser.add_argument('--format', choices=('list', 'url', 'markdown', 'html', 'json'), default='list')
     parser.add_argument('--list-colors', action='store_true', help='사용 가능한 색상 테마와 HEX 값')
     parser.add_argument('--list-styles', action='store_true', help='사용 가능한 스타일 목록')
     args = parser.parse_args()
@@ -83,7 +84,11 @@ def main():
             continue
         found = True
         url = f"{RAW_ROOT}/main/badges/{r['id']}/{args.style}{suffix}.svg"
-        if args.format == 'markdown':
+        if args.format == 'json':
+            print(json.dumps({'id': r['id'], 'name': r['name'], 'label': label,
+                              'short_name': r['short_name'], 'en_name': r['en_name'],
+                              'kind': kind, 'symbol': symbol, 'url': url}, ensure_ascii=False))
+        elif args.format == 'markdown':
             print(f'![{label}]({url})')
         elif args.format == 'html':
             print(f'<img src="{url}" alt="{escape(label)}">')

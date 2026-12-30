@@ -35,6 +35,18 @@ class SearchTests(unittest.TestCase):
         result = search('advanced science', '--style', 'outline', '--format', 'html')
         self.assertIn('/kaist/outline.svg" alt="한국과학기술원 KAIST"', result.stdout)
 
+    def test_json_format_prints_machine_readable_row(self):
+        result = search('서울대학교', '--format', 'json', '--style', 'outline', '--color', 'navy')
+        self.assertEqual(result.returncode, 0, result.stderr)
+        rows = [json.loads(line) for line in result.stdout.splitlines()]
+        row = next(r for r in rows if r['id'] == 'snu')
+        self.assertEqual(row['name'], '서울대학교')
+        self.assertEqual(row['url'], 'https://raw.githubusercontent.com/leejongyoung/'
+                         'korea-univ-badge/main/badges/snu/outline-navy.svg')
+        rows = [json.loads(line) for line in search('--format', 'json').stdout.splitlines()]
+        self.assertTrue(any(r['id'] == 'snu' for r in rows))
+        self.assertEqual(len(rows), 169)
+
     def test_metadata_flags_list_colors_and_styles(self):
         colors = search('--list-colors').stdout.splitlines()
         self.assertEqual(colors[0], 'brand\t(기본)')
