@@ -12,6 +12,7 @@
 - 학교별 이미지는 수집 원고와 합성 도형이 섞여 있습니다. [수집 스크립트](scripts/fetch_official_logos.py)의 Wikimedia 주소는 수집 후보이지 현재 파일의 출처나 허락 증명이 아닙니다. 이 스크립트는 네트워크에 접속하고 기존 파일을 덮어쓰므로 일반 빌드에서는 실행하지 않습니다.
 - [합성 스크립트](scripts/create_logos.py)는 직접 그린 도형을 만듭니다. 기존 파일은 기본적으로 건너뛰며 `--force`는 덮어씁니다. 합성 이미지를 공식 교표라고 표시하지 마세요.
 - 학교별 SVG 추가·교체 시 학교의 상징 안내, 원본 URL, 확인일, 권리자, 변경·재배포 조건, 변환 내역을 PR과 SVG의 `desc`에 남겨 주세요. 필요한 허락이 없으면 원고를 첨부하지 마세요. [코드 라이선스](LICENSE)가 교명·교표의 사용권을 부여하지 않습니다.
+- 출처 기록은 [감사 스크립트](scripts/audit_logo_sources.py)로 검증합니다. `python3 scripts/audit_logo_sources.py`를 실행하면 [수집 스크립트](scripts/fetch_official_logos.py)의 URL을 따라가 원본 해시를 대조하고 [출처 기록](docs/logo-sources.json)을 갱신합니다. 원본이 404를 반환하면 Commons 제목 검색으로 새 경로를 찾아 교체합니다. 새 경로를 확보했다면 스크립트 안 `SEARCH_TERMS`에 매핑을 추가해 다음 감사부터 자동 교체되게 하세요.
 
 ## 수정 순서
 
