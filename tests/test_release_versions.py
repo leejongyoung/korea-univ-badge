@@ -108,3 +108,26 @@ class ReleaseVersionsTests(unittest.TestCase):
         self.source.write_text('[', encoding='utf-8')
         with self.assertRaises(json.JSONDecodeError):
             build_pages.release_versions(self.source)
+
+    def test_build_stops_when_catalog_slot_is_missing_or_duplicated(self):
+        # The build writes index.html only after the slot check, so a broken
+        # template must not leave a stale site behind.
+        self.source.write_text('[]', encoding='utf-8')
+        (self.source.parent / 'CHANGELOG.md').write_text('## 미출시\n', encoding='utf-8')
+        web = self.source.parent / 'web'
+        web.mkdir()
+        for name in ('app.js', 'site.css', 'city.svg', 'icon.svg'):
+            (web / name).write_text('', encoding='utf-8')
+        with patch.object(build_pages, 'WEB', web), patch.object(build_pages, 'ROOT', self.source.parent), \
+                patch.object(build_pages, 'records', lambda tag=None: []), \
+                patch.object(build_pages, 'svg_revisions', lambda versions: {}), \
+                patch.object(build_pages, 'search_catalog', lambda versions: ([], {'main': []})), \
+                patch.object(build_pages, 'COLOR_THEMES', {'blue': {'message_color': 'blue'}}), \
+                patch.object(build_pages, 'STYLES', ['flat']), \
+                patch.object(build_pages, 'OUTPUT', self.source.parent / 'badges'), \
+                patch.object(build_pages.os, 'environ', {'PAGES_RELEASES': str(self.source)}):
+            for template in ('<p>no slot</p>', '@@CATALOG@@ @@CATALOG@@'):
+                (web / 'index.html').write_text(template, encoding='utf-8')
+                with self.assertRaises(ValueError):
+                    build_pages.build()
+                self.assertFalse((self.source.parent / '_site' / 'index.html').exists())
