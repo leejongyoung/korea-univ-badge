@@ -4,6 +4,14 @@
 
 ## 미출시
 
+## v1.17.0
+
+2026-12-31 · [웹에서 v1.17.0 대학 배지 검색](https://leejongyoung.github.io/korea-univ-badge/?version=v1.17.0)
+
+- 미리보기 위에 선택한 배지 버전을 표시합니다. `main`일 때는 `최신`으로 표시합니다.
+
+기존 배지와 웹 주소는 그대로 사용할 수 있습니다.
+
 ## v1.16.0
 
 2026-12-31 · [웹에서 v1.16.0 대학 배지 검색](https://leejongyoung.github.io/korea-univ-badge/?version=v1.16.0)
