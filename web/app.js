@@ -840,4 +840,31 @@ $('#copy').addEventListener('click', async () => {
     feedback.textContent = '자동 복사가 차단되었습니다. 선택된 내용을 직접 복사하세요.';
   }
 });
+
+$('#download').addEventListener('click', async () => {
+  const image = $('#preview');
+  if (!image.complete || image.naturalWidth === 0) {
+    feedback.textContent = '미리보기 이미지를 먼저 불러오는 중입니다.';
+    return;
+  }
+  const match = /badges\/(.+\.svg)$/.exec(new URL(image.src).pathname);
+  if (!match) {
+    feedback.textContent = '다운로드할 배지를 찾을 수 없습니다.';
+    return;
+  }
+  try {
+    const response = await fetch(image.src);
+    const blob = await response.blob();
+    const link = document.createElement('a');
+    link.href = URL.createObjectURL(blob);
+    link.download = match[1];
+    link.click();
+    URL.revokeObjectURL(link.href);
+    feedback.textContent = '배지 파일을 다운로드했습니다.';
+    clearTimeout(copyTimer);
+    copyTimer = setTimeout(() => { feedback.textContent = ''; }, 2500);
+  } catch {
+    feedback.textContent = '다운로드에 실패했습니다.';
+  }
+});
 filter(params.get('id'));

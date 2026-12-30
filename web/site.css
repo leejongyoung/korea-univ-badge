@@ -192,8 +192,12 @@ fieldset { border: none; min-width: 0; margin: 16px 0 19px }
 .formats [aria-pressed=true] { color: var(--accent); border-color: currentColor }
 #code { display: block; width: 100%; min-height: 84px; margin-top: 10px; padding: 11px 12px; font: 13px/1.5 ui-monospace, 'SFMono-Regular', Consolas, monospace; background: #f4f6fa; color: #354863; border: 1px solid var(--line); resize: vertical; word-break: break-all; border-radius: 9px }
 #code { field-sizing: content; max-height: 180px }
-#copy { margin-top: 12px; min-height: 46px; width: 100%; border-radius: 10px; background: var(--accent); color: white; font-weight: 650 }
+.actions { display: flex; gap: 8px; margin-top: 12px }
+#copy, #download { min-height: 46px; border-radius: 10px; font-weight: 650 }
+#copy { flex: 1; background: var(--accent); color: white }
 #copy:hover { filter: brightness(.91) }
+#download { flex: none; padding: 0 16px; border: 1px solid var(--line); background: var(--paper); color: var(--accent) }
+#download:hover { border-color: var(--accent) }
 #feedback, .rights { text-align: center; margin-top: 12px }
 #feedback { color: var(--accent) }
 #feedback:empty { margin: 0 }
