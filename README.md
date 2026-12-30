@@ -91,4 +91,4 @@ python3 scripts/generate.py --univ kaist --style flat --color '#8250df' --label-
 
 [universities.json](universities.json)은 캠퍼스와 기존 경로를 포함한 배지 목록입니다. 전국 학교의 최신 인가 현황이나 공식 색상표가 아닙니다. 학교 정보는 [대학알리미](https://www.academyinfo.go.kr/)와 각 학교 안내를 확인하세요.
 
-[MIT 라이선스](LICENSE)는 코드에 적용됩니다. 교명·교표·상표 사용권이나 로고 재배포 허락을 부여하지 않습니다. [심벌 출처와 검토 기준](CONTRIBUTING.md#심벌과-이용-조건)을 확인하고 필요한 경우 학교에 먼저 허락을 받으세요.
+[MIT 라이선스](LICENSE)는 코드에 적용됩니다. 교명·교표·상표 사용권이나 로고 재배포 허락을 부여하지 않습니다. [심벌 출처와 검토 기준](CONTRIBUTING.md#심벌과-이용-조건)과 [로고 출처 기록](docs/logo-attribution.md)을 확인하고 필요한 경우 학교에 먼저 허락을 받으세요.

@@ -1,0 +1,315 @@
+{
+  "description": "수집한 대학 로고의 Wikimedia 원본 대조 기록. 2026-12-31 감사에서 원본 URL과 로고 파일을 해시로 대조했습니다. 404가 된 경로는 새 경로로 교체했습니다.",
+  "items": [
+    {
+      "id": "catholic",
+      "source_kind": "wikimedia",
+      "source_url": "https://upload.wikimedia.org/wikipedia/commons/0/04/Catholic_University_of_Korea_logo.svg",
+      "local_sha256": "5d6da66b6e4b59f9857c23fd38f9eba67bfdfe07bef5c532e7ca3e4e8ab5a6cb",
+      "license_as_listed": "Not established",
+      "permission_status": "not_verified",
+      "reuse_permission_confirmed": false,
+      "checked_on": "2026-12-31"
+    },
+    {
+      "id": "cau",
+      "source_kind": "wikimedia",
+      "source_url": "https://upload.wikimedia.org/wikipedia/commons/6/68/Logo_of_Chung-Ang_University.svg",
+      "local_sha256": "da8a130b8badd53e5036fde0b6bf14f3587448e42647cffa882af73b8b61040b",
+      "license_as_listed": "Not established",
+      "permission_status": "not_verified",
+      "reuse_permission_confirmed": false,
+      "checked_on": "2026-12-31"
+    },
+    {
+      "id": "cnu",
+      "source_kind": "wikimedia",
+      "source_url": "https://upload.wikimedia.org/wikipedia/en/0/0d/Chungnam_National_University_logo.svg",
+      "local_sha256": "08f5b52f6f09382f7777c9559932a9bfabbfb81f5d172a2f44ef35d0d3475d8f",
+      "license_as_listed": "Not established",
+      "permission_status": "not_verified",
+      "reuse_permission_confirmed": false,
+      "checked_on": "2026-12-31"
+    },
+    {
+      "id": "dankook",
+      "source_kind": "wikimedia",
+      "source_url": "https://upload.wikimedia.org/wikipedia/en/8/8a/Dankook_University_emblem.svg",
+      "local_sha256": "0a453ea013a8f1673bf6605233b169a7faaeccc34930cfdcfd5c86284f0aee82",
+      "license_as_listed": "Not established",
+      "permission_status": "not_verified",
+      "reuse_permission_confirmed": false,
+      "checked_on": "2026-12-31"
+    },
+    {
+      "id": "ewha",
+      "source_kind": "wikimedia",
+      "source_url": "https://upload.wikimedia.org/wikipedia/en/5/50/Ewha_Womans_University_logo.svg",
+      "local_sha256": "3bd67d3c5029d8920d61ba95b98a0ef33603c4dccec8e17a408d2cc4158bd6fc",
+      "license_as_listed": "Not established",
+      "permission_status": "not_verified",
+      "reuse_permission_confirmed": false,
+      "checked_on": "2026-12-31"
+    },
+    {
+      "id": "gist",
+      "source_kind": "wikimedia",
+      "source_url": "https://upload.wikimedia.org/wikipedia/commons/3/30/Logo_of_GWANGJU_INSTITUTE_OF_SCIENCE_AND_TECHNOLOGY.svg",
+      "local_sha256": "bc8d3265d4df78526639c105db65bb7814c96a78c63e5b03cb34076a318bcbbe",
+      "license_as_listed": "Not established",
+      "permission_status": "not_verified",
+      "reuse_permission_confirmed": false,
+      "checked_on": "2026-12-31"
+    },
+    {
+      "id": "gwnu",
+      "source_kind": "wikimedia",
+      "source_url": "https://upload.wikimedia.org/wikipedia/commons/1/1a/Logo_of_Gangneung-Wonju_National_University.svg",
+      "local_sha256": "1fe57d7f534a8c69de1d9a466e823825cc67928fbba031109a4892313b812dcf",
+      "license_as_listed": "Not established",
+      "permission_status": "not_verified",
+      "reuse_permission_confirmed": false,
+      "checked_on": "2026-12-31"
+    },
+    {
+      "id": "hongik",
+      "source_kind": "wikimedia",
+      "source_url": "https://upload.wikimedia.org/wikipedia/commons/8/82/Hongik_emblem.svg",
+      "local_sha256": "8e15695daf66f7bc1f0a3ad754841a41cd67e624e69e93958aafa6e03040f934",
+      "license_as_listed": "Not established",
+      "permission_status": "not_verified",
+      "reuse_permission_confirmed": false,
+      "checked_on": "2026-12-31"
+    },
+    {
+      "id": "inu",
+      "source_kind": "wikimedia",
+      "source_url": "https://upload.wikimedia.org/wikipedia/commons/0/08/Logo_of_INCHEON_NATIONAL_UNIVERSITY.svg",
+      "local_sha256": "df9f4a506835fb2933ce20ae969d99005bc45c59860ec1a681e81d6de7040aca",
+      "license_as_listed": "Not established",
+      "permission_status": "not_verified",
+      "reuse_permission_confirmed": false,
+      "checked_on": "2026-12-31"
+    },
+    {
+      "id": "jnu",
+      "source_kind": "wikimedia",
+      "source_url": "https://upload.wikimedia.org/wikipedia/commons/f/f2/Logo_of_Chonnam_National_University.svg",
+      "local_sha256": "288fe557dce7251a82808ed955ea763350cc4df67d0f41a85dc8c19ee0448213",
+      "license_as_listed": "Not established",
+      "permission_status": "not_verified",
+      "reuse_permission_confirmed": false,
+      "checked_on": "2026-12-31"
+    },
+    {
+      "id": "kaist",
+      "source_kind": "wikimedia",
+      "source_url": "https://upload.wikimedia.org/wikipedia/commons/0/0a/KAIST_logo.svg",
+      "local_sha256": "eafc4d308e950cf015915e2378011c555bf7030c582672d8dd581cc85b53617b",
+      "license_as_listed": "Not established",
+      "permission_status": "not_verified",
+      "reuse_permission_confirmed": false,
+      "checked_on": "2026-12-31"
+    },
+    {
+      "id": "kangwon",
+      "source_kind": "wikimedia",
+      "source_url": "https://upload.wikimedia.org/wikipedia/commons/3/37/Logo_of_kangwon_national_university.svg",
+      "local_sha256": "a16d4a3c2a954bd202bddb72dce575b9c90bb8056af2c82531ef28bb49542412",
+      "license_as_listed": "Not established",
+      "permission_status": "not_verified",
+      "reuse_permission_confirmed": false,
+      "checked_on": "2026-12-31"
+    },
+    {
+      "id": "kentech",
+      "source_kind": "wikimedia",
+      "source_url": "https://upload.wikimedia.org/wikipedia/commons/2/27/Logo_of_KOREA_INSTITUTE_OF_ENERGY_TECHNOLOGY.svg",
+      "local_sha256": "b0763c372b201a6c01d3ccd3e34aca6203b8533abfc1383b7f3970cbb89bc982",
+      "license_as_listed": "Not established",
+      "permission_status": "not_verified",
+      "reuse_permission_confirmed": false,
+      "checked_on": "2026-12-31"
+    },
+    {
+      "id": "khu",
+      "source_kind": "wikimedia",
+      "source_url": "https://upload.wikimedia.org/wikipedia/commons/2/2b/Kyung_Hee_University_Logo.svg",
+      "local_sha256": "cca4aba472d334fc00015b46a4e594bca216f48f60d0137e54ca55d166fd162f",
+      "license_as_listed": "Not established",
+      "permission_status": "not_verified",
+      "reuse_permission_confirmed": false,
+      "checked_on": "2026-12-31"
+    },
+    {
+      "id": "kit",
+      "source_kind": "wikimedia",
+      "source_url": "https://upload.wikimedia.org/wikipedia/commons/0/03/Logo_of_kumoh_national_institute_of_technology.svg",
+      "local_sha256": "8d33fc397f81514e4c56006d85692033aff5ffeddf3daee8fb52deefbc61e611",
+      "license_as_listed": "Not established",
+      "permission_status": "not_verified",
+      "reuse_permission_confirmed": false,
+      "checked_on": "2026-12-31"
+    },
+    {
+      "id": "knpu",
+      "source_kind": "wikimedia",
+      "source_url": "https://upload.wikimedia.org/wikipedia/commons/2/2a/Korean_National_Police_University_Emblem.svg",
+      "local_sha256": "eda1042da57a578be055bb5aefd989e355c154079b11491425448c4f5ba9c281",
+      "license_as_listed": "Not established",
+      "permission_status": "not_verified",
+      "reuse_permission_confirmed": false,
+      "checked_on": "2026-12-31"
+    },
+    {
+      "id": "knue",
+      "source_kind": "wikimedia",
+      "source_url": "https://upload.wikimedia.org/wikipedia/commons/0/0a/KNUE_logotype.svg",
+      "local_sha256": "c326fbf18a989b61a9f3d4e3635f31db4691e6236ac3f29ede8a9564816bf515",
+      "license_as_listed": "Not established",
+      "permission_status": "not_verified",
+      "reuse_permission_confirmed": false,
+      "checked_on": "2026-12-31"
+    },
+    {
+      "id": "konkuk",
+      "source_kind": "wikimedia",
+      "source_url": "https://upload.wikimedia.org/wikipedia/en/3/3d/Konkuk_University_logo.svg",
+      "local_sha256": "775ca6d920c55746d9d947886f4dc1ed560f9af470be63768f8872b3dc25e376",
+      "license_as_listed": "Not established",
+      "permission_status": "not_verified",
+      "reuse_permission_confirmed": false,
+      "checked_on": "2026-12-31"
+    },
+    {
+      "id": "korea",
+      "source_kind": "wikimedia",
+      "source_url": "https://upload.wikimedia.org/wikipedia/en/f/f6/Korea_University_Global_Symbol.svg",
+      "local_sha256": "b2581910af7ebcc0351e083af7ed12a5f582395d6b2a4507fa3b15c784bfb62a",
+      "license_as_listed": "Not established",
+      "permission_status": "not_verified",
+      "reuse_permission_confirmed": false,
+      "checked_on": "2026-12-31"
+    },
+    {
+      "id": "kyonggi",
+      "source_kind": "wikimedia",
+      "source_url": "https://upload.wikimedia.org/wikipedia/commons/c/c0/Logo_of_Kyonggi_University.svg",
+      "local_sha256": "fc84bbf4d1bd01201ad977dba415f1dc30970509315739a74a491cfbe0d91bb8",
+      "license_as_listed": "Not established",
+      "permission_status": "not_verified",
+      "reuse_permission_confirmed": false,
+      "checked_on": "2026-12-31"
+    },
+    {
+      "id": "pnu",
+      "source_kind": "wikimedia",
+      "source_url": "https://upload.wikimedia.org/wikipedia/en/5/50/Pusan_National_University_logo.svg",
+      "local_sha256": "5c32ec56197299283e64bb5aabc2d3afbf4efca5ca3e6812fe1ba7b4642a6793",
+      "license_as_listed": "Not established",
+      "permission_status": "not_verified",
+      "reuse_permission_confirmed": false,
+      "checked_on": "2026-12-31"
+    },
+    {
+      "id": "postech",
+      "source_kind": "wikimedia",
+      "source_url": "https://upload.wikimedia.org/wikipedia/en/a/a5/POSTECH_emblem.svg",
+      "local_sha256": "693fd1649f8f26d85250dccc252ea2e689c1e36a4ec8b03c48d4d12ffb00c63a",
+      "license_as_listed": "Not established",
+      "permission_status": "not_verified",
+      "reuse_permission_confirmed": false,
+      "checked_on": "2026-12-31"
+    },
+    {
+      "id": "sejong",
+      "source_kind": "wikimedia",
+      "source_url": "https://upload.wikimedia.org/wikipedia/en/e/ee/Sejong_University_logo.svg",
+      "local_sha256": "f4847e81a3dff02839ff64d56047e3b8ca9d577a438d491705b4f30757f794f2",
+      "license_as_listed": "Not established",
+      "permission_status": "not_verified",
+      "reuse_permission_confirmed": false,
+      "checked_on": "2026-12-31"
+    },
+    {
+      "id": "snu",
+      "source_kind": "wikimedia",
+      "source_url": "https://upload.wikimedia.org/wikipedia/en/7/77/Seoul_national_university_emblem.svg",
+      "local_sha256": "be45a3fe799c3ffd27f03dcb1a8e3aa4444d9cd7898a07fe956016d928f76d6b",
+      "license_as_listed": "Not established",
+      "permission_status": "not_verified",
+      "reuse_permission_confirmed": false,
+      "checked_on": "2026-12-31"
+    },
+    {
+      "id": "swu",
+      "source_kind": "wikimedia",
+      "source_url": "https://upload.wikimedia.org/wikipedia/en/2/20/Seoul_Women%27s_University_logo.svg",
+      "local_sha256": "73ed46ad810ddba5e3daa5ee2d3be1441f3f124f68db602a786d6f8b00e029b2",
+      "license_as_listed": "Not established",
+      "permission_status": "not_verified",
+      "reuse_permission_confirmed": false,
+      "checked_on": "2026-12-31"
+    },
+    {
+      "id": "tukorea",
+      "source_kind": "wikimedia",
+      "source_url": "https://upload.wikimedia.org/wikipedia/commons/4/4b/Logo_of_TECH_UNIVERSITY_OF_KOREA.svg",
+      "local_sha256": "4007fc5aedd41cc3a0bc0395151734fc185ff498acbb7aa57d128c8a362e6064",
+      "license_as_listed": "Not established",
+      "permission_status": "not_verified",
+      "reuse_permission_confirmed": false,
+      "checked_on": "2026-12-31"
+    },
+    {
+      "id": "unist",
+      "source_kind": "wikimedia",
+      "source_url": "https://upload.wikimedia.org/wikipedia/commons/8/87/%EC%9C%A0%EB%8B%88%EC%8A%A4%ED%8A%B8_%EB%A1%9C%EA%B3%A0.svg",
+      "local_sha256": "bfa26b7fbfc876fbaa189c41e176551d678b30fd90db15fd0d558aa461294336",
+      "license_as_listed": "Not established",
+      "permission_status": "not_verified",
+      "reuse_permission_confirmed": false,
+      "checked_on": "2026-12-31"
+    },
+    {
+      "id": "uos",
+      "source_kind": "wikimedia",
+      "source_url": "https://upload.wikimedia.org/wikipedia/commons/1/13/University_of_Seoul.svg",
+      "local_sha256": "65eaa3d455b0266320b808f95c5401b99956aea6412e079104a69746a2103c47",
+      "license_as_listed": "Not established",
+      "permission_status": "not_verified",
+      "reuse_permission_confirmed": false,
+      "checked_on": "2026-12-31"
+    },
+    {
+      "id": "wku",
+      "source_kind": "wikimedia",
+      "source_url": "https://upload.wikimedia.org/wikipedia/commons/c/cb/Logo_WonKwang_University.svg",
+      "local_sha256": "dad0388159f9dd1a5b50e0a9a5362b5f031c78f27e3114a1f4357c033ccc725a",
+      "license_as_listed": "Not established",
+      "permission_status": "not_verified",
+      "reuse_permission_confirmed": false,
+      "checked_on": "2026-12-31"
+    },
+    {
+      "id": "yonsei",
+      "source_kind": "wikimedia",
+      "source_url": "https://upload.wikimedia.org/wikipedia/en/9/95/YonseiUniversityEmblem.svg",
+      "local_sha256": "b9c9f719c4de2e698697945e5bed5151b03404bda0bb221014a1f78622c8a30d",
+      "license_as_listed": "Not established",
+      "permission_status": "not_verified",
+      "reuse_permission_confirmed": false,
+      "checked_on": "2026-12-31"
+    },
+    {
+      "id": "yu",
+      "source_kind": "wikimedia",
+      "source_url": "https://upload.wikimedia.org/wikipedia/commons/4/41/Yeungnam_University_Logo.svg",
+      "local_sha256": "2387cf00f4cc7424aa479b9cff75708074e76877919ee738f5bd80fc4d497fa5",
+      "license_as_listed": "Not established",
+      "permission_status": "not_verified",
+      "reuse_permission_confirmed": false,
+      "checked_on": "2026-12-31"
+    }
+  ]
+}
