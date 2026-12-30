@@ -4,6 +4,14 @@
 
 ## 미출시
 
+## v1.13.0
+
+2026-12-31 · [웹에서 v1.13.0 대학 배지 검색](https://leejongyoung.github.io/korea-univ-badge/?version=v1.13.0)
+
+- 기본 비교(직전 정식판 대비) 상태에서도 URL에 비교 정보가 저장되어 공유·새로고침 시 비교 패널이 유지됩니다.
+
+이번 버전은 웹 기능만 바뀌었습니다. 기존 배지와 주소는 그대로 사용할 수 있습니다.
+
 ## v1.12.0
 
 2026-12-29 · [웹에서 v1.12.0 대학 배지 검색](https://leejongyoung.github.io/korea-univ-badge/?version=v1.12.0)
