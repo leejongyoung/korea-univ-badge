@@ -831,10 +831,11 @@ document.addEventListener('keydown', event => {
 });
 $('#copy').addEventListener('click', async () => {
   const value = code.value;
+  const label = selected?.name ? `${selected.name} 코드 복사` : '클립보드에 복사했습니다.';
   try {
     await navigator.clipboard.writeText(value);
     if (code.value !== value) return;
-    feedback.textContent = '클립보드에 복사했습니다.';
+    feedback.textContent = label;
     clearTimeout(copyTimer);
     copyTimer = setTimeout(() => { feedback.textContent = ''; }, 2500);
   } catch {
