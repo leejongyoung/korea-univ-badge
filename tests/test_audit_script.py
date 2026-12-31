@@ -1,11 +1,18 @@
-"""감사 스크립트의 검색어 매핑과 출처 기록 일관성 검증."""
+"""감사 스크립트의 검색어 매핑과 대조 동작 검증."""
 
 import ast
+import contextlib
+import hashlib
 import importlib.util
+import io
 import json
+import tempfile
 import unittest
+import urllib.error
 from pathlib import Path
 from unittest.mock import patch
+
+import sys
 
 ROOT = Path(__file__).resolve().parents[1]
 SCRIPT = ROOT / "scripts" / "audit_logo_sources.py"
@@ -109,6 +116,83 @@ class SearchCommonsTests(unittest.TestCase):
             "query": {"pages": {"-1": {"title": "없음"}}},
         }).encode()):
             self.assertIsNone(audit.file_url("File:없음.svg"))
+
+
+class AuditBehaviorTests(unittest.TestCase):
+    def run_audit(self, tmp, fetch_map, logo_hash):
+        sources = {"items": [
+            {"id": "testu", "original_sha256": logo_hash,
+             "source_url": "https://upload.wikimedia.org/w/test.svg",
+             "note": "원본이 로고와 다름(검사일 기준)."},
+            {"id": "testb", "original_sha256": logo_hash,
+             "source_url": "https://upload.wikimedia.org/w/testb.svg"},
+        ]}
+        path = Path(tmp) / "logo-sources.json"
+        path.write_text(json.dumps(sources))
+        logo_dir = Path(tmp) / "logos"
+        logo_dir.mkdir()
+        (logo_dir / "testu.svg").write_bytes(b"logo-bytes")
+        (logo_dir / "testb.svg").write_bytes(b"logo-bytes")
+
+        def fetch(url, timeout=20):
+            response = fetch_map[url]
+            if isinstance(response, Exception):
+                raise response
+            return response
+
+        argv = ["audit_logo_sources.py", "--delay", "0"]
+        with patch.object(audit, "SOURCES", path), \
+             patch.object(audit, "LOGOS_DIR", logo_dir), \
+             patch.object(audit, "fetch_urls", return_value={
+                 "testu": "https://upload.wikimedia.org/w/test.svg",
+                 "testb": "https://upload.wikimedia.org/w/testb.svg",
+             }), \
+             patch.object(audit, "fetch", side_effect=fetch), \
+             patch.object(sys, "argv", argv), \
+             contextlib.redirect_stdout(io.StringIO()) as out:
+            code = audit.main()
+        return code, json.loads(path.read_text())
+
+    def test_same_hash_clears_previous_memo(self):
+        logo_hash = hashlib.sha256(b"logo-bytes").hexdigest()
+        with tempfile.TemporaryDirectory() as tmp:
+            code, data = self.run_audit(tmp, {
+                "https://upload.wikimedia.org/w/test.svg": b"logo-bytes",
+                "https://upload.wikimedia.org/w/testb.svg": b"logo-bytes",
+            }, logo_hash)
+            items = {item["id"]: item for item in data["items"]}
+            self.assertEqual(code, 0)
+            self.assertNotIn("note", items["testu"])
+
+    def test_changed_original_sets_memo(self):
+        logo_hash = hashlib.sha256(b"logo-bytes").hexdigest()
+        with tempfile.TemporaryDirectory() as tmp:
+            code, data = self.run_audit(tmp, {
+                "https://upload.wikimedia.org/w/test.svg": b"changed-original",
+                "https://upload.wikimedia.org/w/testb.svg": b"logo-bytes",
+            }, logo_hash)
+            items = {item["id"]: item for item in data["items"]}
+            self.assertEqual(code, 0)
+            self.assertEqual(items["testu"]["note"], "원본이 로고와 다름(검사일 기준).")
+            self.assertNotIn("note", items["testb"])
+
+    def test_fetch_failure_falls_through_to_search(self):
+        logo_hash = hashlib.sha256(b"logo-bytes").hexdigest()
+        with tempfile.TemporaryDirectory() as tmp:
+            responses = {
+                "https://upload.wikimedia.org/w/test.svg": urllib.error.HTTPError(
+                    "u", 404, "x", {}, None),
+                "https://upload.wikimedia.org/w/testb.svg": b"logo-bytes",
+                "https://commons.wikimedia.org/w/api.php?action=query&format=json"
+                "&list=search&srnamespace=6&srsearch=intitle%3A%22Testu%22&srlimit=5":
+                    json.dumps({"query": {"search": []}}).encode(),
+            }
+            code, data = self.run_audit(tmp, responses, logo_hash)
+            items = {item["id"]: item for item in data["items"]}
+            self.assertEqual(code, 0)
+            # 검색 실패 시에도 기존 항목이 유지되고 메모가 붙지 않는다.
+            self.assertEqual(items["testu"]["source_url"],
+                             "https://upload.wikimedia.org/w/test.svg")
 
 
 if __name__ == "__main__":
