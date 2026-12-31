@@ -256,3 +256,5 @@ footer { padding-block: 24px; border-top: 1px solid var(--line) }
   .swatch input { opacity: 1; appearance: auto }
   .row[aria-pressed=true] { border: 3px solid Highlight }
 }
+.shortcut-hint { color: #6b7c93; font-size: 12px; white-space: nowrap }
+.shortcut-hint kbd { font-family: inherit; border: 1px solid #ccd6e4; border-radius: 4px; padding: 0 5px; background: white }
