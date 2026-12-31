@@ -31,6 +31,15 @@ SEARCH_TERMS = {
     "kyonggi": "Kyonggi University",
     "inu": "INCHEON NATIONAL UNIVERSITY",
     "unist": "유니스트 로고",
+    "gwnu": "Gangneung-Wonju",
+    "hongik": "Hongik emblem",
+    "knpu": "Korean National Police University",
+    "uos": "University of Seoul",
+    "jnu": "Chonnam National",
+    "khu": "Kyung Hee",
+    "konkuk": "Konkuk",
+    "pnu": "Pusan National University",
+    "yonsei": "Yonsei",
 }
 
 HEADERS = {
