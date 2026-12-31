@@ -94,7 +94,9 @@ def file_url(title: str):
     for page in pages.values():
         info = page.get("imageinfo", [{}])[0]
         if info.get("url"):
-            return info["url"]
+            # 추적 매개변수를 벗긴 원본 경로만 남긴다.
+            clean = urllib.parse.urlsplit(info["url"])
+            return urllib.parse.urlunsplit(clean._replace(query="", fragment=""))
     return None
 
 
