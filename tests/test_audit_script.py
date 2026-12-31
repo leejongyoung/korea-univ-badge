@@ -194,6 +194,53 @@ class AuditBehaviorTests(unittest.TestCase):
             self.assertEqual(items["testu"]["source_url"],
                              "https://upload.wikimedia.org/w/test.svg")
 
+    def test_failure_appends_to_existing_note(self):
+        logo_hash = hashlib.sha256(b"logo-bytes").hexdigest()
+        with tempfile.TemporaryDirectory() as tmp:
+            sources_path = Path(tmp) / "logo-sources.json"
+            sources_path.write_text(json.dumps({"items": [
+                {"id": "testu", "original_sha256": logo_hash,
+                 "source_url": "https://upload.wikimedia.org/w/test.svg",
+                 "note": "공식 사이트 헤더 로고."},
+                {"id": "testb", "original_sha256": logo_hash,
+                 "source_url": "https://upload.wikimedia.org/w/testb.svg"},
+            ]}))
+            logo_dir = Path(tmp) / "logos"
+            logo_dir.mkdir()
+            (logo_dir / "testu.svg").write_bytes(b"logo-bytes")
+            (logo_dir / "testb.svg").write_bytes(b"logo-bytes")
+            responses = {
+                "https://upload.wikimedia.org/w/test.svg": urllib.error.HTTPError(
+                    "u", 404, "x", {}, None),
+                "https://commons.wikimedia.org/w/api.php?action=query&format=json"
+                "&list=search&srnamespace=6&srsearch=intitle%3A%22Testu%22&srlimit=5":
+                    json.dumps({"query": {"search": []}}).encode(),
+            }
+
+            def fetch(url, timeout=20):
+                if url in responses:
+                    response = responses[url]
+                    if isinstance(response, Exception):
+                        raise response
+                    return response
+                raise KeyError(url)
+
+            argv = ["audit_logo_sources.py", "--delay", "0"]
+            with patch.object(audit, "SOURCES", sources_path), \
+                 patch.object(audit, "LOGOS_DIR", logo_dir), \
+                 patch.object(audit, "fetch_urls", return_value={
+                     "testu": "https://upload.wikimedia.org/w/test.svg",
+                     "testb": "https://upload.wikimedia.org/w/testb.svg",
+                 }), \
+                 patch.object(audit, "fetch", side_effect=fetch), \
+                 patch.object(sys, "argv", argv), \
+                 contextlib.redirect_stdout(io.StringIO()):
+                code = audit.main()
+            items = {item["id"]: item for item in json.loads(sources_path.read_text())["items"]}
+            self.assertEqual(code, 0)
+            self.assertEqual(items["testu"]["note"], "공식 사이트 헤더 로고. 원본 404")
+            self.assertEqual(items["testb"]["note"], "요청 실패")
+
 
 if __name__ == "__main__":
     unittest.main()
