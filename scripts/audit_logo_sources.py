@@ -114,9 +114,11 @@ def main() -> int:
             content = fetch(old_url)
             if sha256(content) != local_hash:
                 # 원본이 바뀌었으면 새 버전으로 교체하지 않고 표시만
-                entry["note"] = entry.get("note", "") + "원본이 로고와 다름(검사일 기준)."
+                entry["note"] = "원본이 로고와 다름(검사일 기준)."
                 entry["source_url"] = old_url
                 continue
+            if entry.get("note") == "원본이 로고와 다름(검사일 기준).":
+                del entry["note"]
             entry["source_url"] = old_url
             continue
         except Exception:
@@ -149,7 +151,7 @@ def main() -> int:
         time.sleep(args.delay)
 
     for item in sources["items"]:
-        item["checked_on"] = "2026-12-31"
+        item["checked_on"] = time.strftime("%Y-%m-%d")
 
     SOURCES.write_text(json.dumps(sources, ensure_ascii=False, indent=2) + "\n")
     print(f"출처 기록 갱신: {len(sources['items'])}건, 경로 교체 {replaced}건")
