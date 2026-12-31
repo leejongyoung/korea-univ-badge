@@ -60,8 +60,7 @@
       "permission_status": "not_verified",
       "reuse_permission_confirmed": false,
       "checked_on": "2026-12-31",
-      "source_title": "File:Logo of GWANGJU INSTITUTE OF SCIENCE AND TECHNOLOGY.svg",
-      "note": "원본 404"
+      "source_title": "File:Logo of GWANGJU INSTITUTE OF SCIENCE AND TECHNOLOGY.svg"
     },
     {
       "id": "gwnu",
@@ -72,7 +71,6 @@
       "permission_status": "not_verified",
       "reuse_permission_confirmed": false,
       "checked_on": "2026-12-31",
-      "note": "원본 404",
       "source_title": "File:Logo of Gangneung-Wonju National University.svg"
     },
     {
@@ -95,8 +93,7 @@
       "permission_status": "not_verified",
       "reuse_permission_confirmed": false,
       "checked_on": "2026-12-31",
-      "source_title": "File:Logo of INCHEON NATIONAL UNIVERSITY.svg",
-      "note": "원본 404"
+      "source_title": "File:Logo of INCHEON NATIONAL UNIVERSITY.svg"
     },
     {
       "id": "jnu",
@@ -127,8 +124,7 @@
       "permission_status": "not_verified",
       "reuse_permission_confirmed": false,
       "checked_on": "2026-12-31",
-      "source_title": "File:Logo of kangwon national university.svg",
-      "note": "원본 404"
+      "source_title": "File:Logo of kangwon national university.svg"
     },
     {
       "id": "kentech",
@@ -139,8 +135,7 @@
       "permission_status": "not_verified",
       "reuse_permission_confirmed": false,
       "checked_on": "2026-12-31",
-      "source_title": "File:Logo of KOREA INSTITUTE OF ENERGY TECHNOLOGY.svg",
-      "note": "원본 404"
+      "source_title": "File:Logo of KOREA INSTITUTE OF ENERGY TECHNOLOGY.svg"
     },
     {
       "id": "khu",
@@ -155,13 +150,13 @@
     {
       "id": "kit",
       "source_kind": "wikimedia",
-      "source_url": "https://upload.wikimedia.org/wikipedia/commons/0/03/Logo_of_kumoh_national_institute_of_technology.svg",
+      "source_url": "https://upload.wikimedia.org/wikipedia/commons/e/e2/Logo_of_kumoh_national_institute_of_technology.svg",
       "local_sha256": "8d33fc397f81514e4c56006d85692033aff5ffeddf3daee8fb52deefbc61e611",
       "license_as_listed": "Not established",
       "permission_status": "not_verified",
       "reuse_permission_confirmed": false,
       "checked_on": "2026-12-31",
-      "note": "원본 404"
+      "source_title": "File:Logo of kumoh national institute of technology.svg"
     },
     {
       "id": "knpu",
@@ -214,8 +209,7 @@
       "permission_status": "not_verified",
       "reuse_permission_confirmed": false,
       "checked_on": "2026-12-31",
-      "source_title": "File:Logo of Kyonggi University.svg",
-      "note": "원본 404"
+      "source_title": "File:Logo of Kyonggi University.svg"
     },
     {
       "id": "pnu",
@@ -288,8 +282,7 @@
       "permission_status": "not_verified",
       "reuse_permission_confirmed": false,
       "checked_on": "2026-12-31",
-      "source_title": "File:유니스트 로고.svg",
-      "note": "원본 404"
+      "source_title": "File:유니스트 로고.svg"
     },
     {
       "id": "uos",
@@ -311,8 +304,7 @@
       "permission_status": "not_verified",
       "reuse_permission_confirmed": false,
       "checked_on": "2026-12-31",
-      "source_title": "File:Logo WonKwang University.svg",
-      "note": "원본 404"
+      "source_title": "File:Logo WonKwang University.svg"
     },
     {
       "id": "yonsei",
@@ -333,8 +325,7 @@
       "permission_status": "not_verified",
       "reuse_permission_confirmed": false,
       "checked_on": "2026-12-31",
-      "source_title": "File:Yeungnam University Logo.svg",
-      "note": "원본 404"
+      "source_title": "File:Yeungnam University Logo.svg"
     }
   ],
   "unresolved": [

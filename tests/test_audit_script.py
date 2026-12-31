@@ -186,6 +186,9 @@ class AuditBehaviorTests(unittest.TestCase):
                 "https://commons.wikimedia.org/w/api.php?action=query&format=json"
                 "&list=search&srnamespace=6&srsearch=intitle%3A%22Testu%22&srlimit=5":
                     json.dumps({"query": {"search": []}}).encode(),
+                "https://commons.wikimedia.org/w/api.php?action=query&list=search"
+                "&srsearch=intitle%3A%22Testu%22&srnamespace=6&srlimit=5&format=json":
+                    json.dumps({"query": {"search": []}}).encode(),
             }
             code, data = self.run_audit(tmp, responses, logo_hash)
             items = {item["id"]: item for item in data["items"]}
@@ -193,6 +196,61 @@ class AuditBehaviorTests(unittest.TestCase):
             # 검색 실패 시에도 기존 항목이 유지되고 메모가 붙지 않는다.
             self.assertEqual(items["testu"]["source_url"],
                              "https://upload.wikimedia.org/w/test.svg")
+
+    def test_replacement_clears_failure_note(self):
+        logo_hash = hashlib.sha256(b"logo-bytes").hexdigest()
+        with tempfile.TemporaryDirectory() as tmp:
+            responses = {
+                "https://upload.wikimedia.org/w/test.svg": urllib.error.HTTPError(
+                    "u", 404, "x", {}, None),
+                "https://upload.wikimedia.org/w/testb.svg": b"logo-bytes",
+                "https://commons.wikimedia.org/w/api.php?action=query&list=search"
+                "&srsearch=intitle%3A%22Testu%22&srnamespace=6&srlimit=5&format=json":
+                    json.dumps({"query": {"search": [{"title": "Testu logo.svg"}]}}).encode(),
+                "https://commons.wikimedia.org/w/api.php?action=query&titles=Testu+logo.svg"
+                "&prop=imageinfo&iiprop=url&format=json":
+                    json.dumps({"query": {"pages": {"Testu logo.svg": {"imageinfo": [
+                        {"url": "https://upload.wikimedia.org/w/new.svg"}]}}}}).encode(),
+                "https://upload.wikimedia.org/w/new.svg": b"logo-bytes",
+            }
+            sources_path = Path(tmp) / "logo-sources.json"
+            sources_path.write_text(json.dumps({"items": [
+                {"id": "testu", "original_sha256": logo_hash,
+                 "source_url": "https://upload.wikimedia.org/w/test.svg",
+                 "note": "원본 404"},
+                {"id": "testb", "original_sha256": logo_hash,
+                 "source_url": "https://upload.wikimedia.org/w/testb.svg"},
+            ]}))
+            logo_dir = Path(tmp) / "logos"
+            logo_dir.mkdir()
+            (logo_dir / "testu.svg").write_bytes(b"logo-bytes")
+            (logo_dir / "testb.svg").write_bytes(b"logo-bytes")
+
+            def fetch(url, timeout=20):
+                if url in responses:
+                    response = responses[url]
+                    if isinstance(response, Exception):
+                        raise response
+                    return response
+                raise KeyError(url)
+
+            argv = ["audit_logo_sources.py", "--delay", "0"]
+            with patch.object(audit, "SOURCES", sources_path), \
+                 patch.object(audit, "LOGOS_DIR", logo_dir), \
+                 patch.object(audit, "fetch_urls", return_value={
+                     "testu": "https://upload.wikimedia.org/w/test.svg",
+                     "testb": "https://upload.wikimedia.org/w/testb.svg",
+                 }), \
+                 patch.object(audit, "search_commons", return_value=["Testu logo.svg"]), \
+                 patch.object(audit, "fetch", side_effect=fetch), \
+                 patch.object(sys, "argv", argv), \
+                 contextlib.redirect_stdout(io.StringIO()):
+                code = audit.main()
+            items = {item["id"]: item for item in json.loads(sources_path.read_text())["items"]}
+            self.assertEqual(code, 0)
+            self.assertEqual(items["testu"]["source_url"], "https://upload.wikimedia.org/w/new.svg")
+            self.assertNotIn("note", items["testu"])
+            self.assertEqual(items["testu"]["source_title"], "Testu logo.svg")
 
     def test_failure_appends_to_existing_note(self):
         logo_hash = hashlib.sha256(b"logo-bytes").hexdigest()

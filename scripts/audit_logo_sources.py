@@ -39,6 +39,10 @@ SEARCH_TERMS = {
     "khu": "Kyung Hee",
     "konkuk": "Konkuk",
     "pnu": "Pusan National University",
+    "kit": "Kumoh National Institute of Technology",
+    "knue": "Korea National University of Education Logo",
+    "tukorea": "Tokai University Logo",
+    "wku": "Wonkwang University",
     "yonsei": "Yonsei",
 }
 
@@ -161,6 +165,11 @@ def main() -> int:
                     if sha256(content) == local_hash:
                         entry["source_url"] = new_url
                         entry["source_title"] = title
+                        note = entry.get("note", "")
+                        if "원본 404" in note:
+                            entry["note"] = note.replace("원본 404", "").strip()
+                        if not entry["note"]:
+                            del entry["note"]
                         replaced += 1
                         break
                 except Exception:
