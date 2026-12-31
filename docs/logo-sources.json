@@ -54,7 +54,7 @@
     {
       "id": "gist",
       "source_kind": "wikimedia",
-      "source_url": "https://upload.wikimedia.org/wikipedia/commons/f/f6/Logo_of_GWANGJU_INSTITUTE_OF_SCIENCE_AND_TECHNOLOGY.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "source_url": "https://upload.wikimedia.org/wikipedia/commons/f/f6/Logo_of_GWANGJU_INSTITUTE_OF_SCIENCE_AND_TECHNOLOGY.svg",
       "local_sha256": "bc8d3265d4df78526639c105db65bb7814c96a78c63e5b03cb34076a318bcbbe",
       "license_as_listed": "Not established",
       "permission_status": "not_verified",
@@ -73,7 +73,7 @@
       "reuse_permission_confirmed": false,
       "checked_on": "2026-12-31",
       "note": "원본 404",
-      "source_title": "File:Logo_of_Gangneung-Wonju_National_University.svg"
+      "source_title": "File:Logo of Gangneung-Wonju National University.svg"
     },
     {
       "id": "hongik",
@@ -89,7 +89,7 @@
     {
       "id": "inu",
       "source_kind": "wikimedia",
-      "source_url": "https://upload.wikimedia.org/wikipedia/commons/e/e9/Logo_of_INCHEON_NATIONAL_UNIVERSITY.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "source_url": "https://upload.wikimedia.org/wikipedia/commons/e/e9/Logo_of_INCHEON_NATIONAL_UNIVERSITY.svg",
       "local_sha256": "df9f4a506835fb2933ce20ae969d99005bc45c59860ec1a681e81d6de7040aca",
       "license_as_listed": "Not established",
       "permission_status": "not_verified",
@@ -121,7 +121,7 @@
     {
       "id": "kangwon",
       "source_kind": "wikimedia",
-      "source_url": "https://upload.wikimedia.org/wikipedia/commons/3/37/Logo_of_kangwon_national_university.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "source_url": "https://upload.wikimedia.org/wikipedia/commons/3/37/Logo_of_kangwon_national_university.svg",
       "local_sha256": "a16d4a3c2a954bd202bddb72dce575b9c90bb8056af2c82531ef28bb49542412",
       "license_as_listed": "Not established",
       "permission_status": "not_verified",
@@ -133,7 +133,7 @@
     {
       "id": "kentech",
       "source_kind": "wikimedia",
-      "source_url": "https://upload.wikimedia.org/wikipedia/commons/f/f9/Logo_of_KOREA_INSTITUTE_OF_ENERGY_TECHNOLOGY.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "source_url": "https://upload.wikimedia.org/wikipedia/commons/f/f9/Logo_of_KOREA_INSTITUTE_OF_ENERGY_TECHNOLOGY.svg",
       "local_sha256": "b0763c372b201a6c01d3ccd3e34aca6203b8533abfc1383b7f3970cbb89bc982",
       "license_as_listed": "Not established",
       "permission_status": "not_verified",
@@ -208,7 +208,7 @@
     {
       "id": "kyonggi",
       "source_kind": "wikimedia",
-      "source_url": "https://upload.wikimedia.org/wikipedia/commons/c/c0/Logo_of_Kyonggi_University.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "source_url": "https://upload.wikimedia.org/wikipedia/commons/c/c0/Logo_of_Kyonggi_University.svg",
       "local_sha256": "fc84bbf4d1bd01201ad977dba415f1dc30970509315739a74a491cfbe0d91bb8",
       "license_as_listed": "Not established",
       "permission_status": "not_verified",
@@ -282,7 +282,7 @@
     {
       "id": "unist",
       "source_kind": "wikimedia",
-      "source_url": "https://upload.wikimedia.org/wikipedia/commons/0/0e/%EC%9C%A0%EB%8B%88%EC%8A%A4%ED%8A%B8_%EB%A1%9C%EA%B3%A0.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "source_url": "https://upload.wikimedia.org/wikipedia/commons/0/0e/%EC%9C%A0%EB%8B%88%EC%8A%A4%ED%8A%B8_%EB%A1%9C%EA%B3%A0.svg",
       "local_sha256": "bfa26b7fbfc876fbaa189c41e176551d678b30fd90db15fd0d558aa461294336",
       "license_as_listed": "Not established",
       "permission_status": "not_verified",
@@ -327,7 +327,7 @@
     {
       "id": "yu",
       "source_kind": "wikimedia",
-      "source_url": "https://upload.wikimedia.org/wikipedia/commons/b/bf/Yeungnam_University_Logo.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "source_url": "https://upload.wikimedia.org/wikipedia/commons/b/bf/Yeungnam_University_Logo.svg",
       "local_sha256": "2387cf00f4cc7424aa479b9cff75708074e76877919ee738f5bd80fc4d497fa5",
       "license_as_listed": "Not established",
       "permission_status": "not_verified",
