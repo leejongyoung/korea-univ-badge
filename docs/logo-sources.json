@@ -66,13 +66,14 @@
     {
       "id": "gwnu",
       "source_kind": "wikimedia",
-      "source_url": "https://upload.wikimedia.org/wikipedia/commons/1/1a/Logo_of_Gangneung-Wonju_National_University.svg",
+      "source_url": "https://upload.wikimedia.org/wikipedia/commons/a/ac/Logo_of_Gangneung-Wonju_National_University.svg",
       "local_sha256": "1fe57d7f534a8c69de1d9a466e823825cc67928fbba031109a4892313b812dcf",
       "license_as_listed": "Not established",
       "permission_status": "not_verified",
       "reuse_permission_confirmed": false,
       "checked_on": "2026-12-31",
-      "note": "원본 404"
+      "note": "원본 404",
+      "source_title": "File:Logo_of_Gangneung-Wonju_National_University.svg"
     },
     {
       "id": "hongik",
@@ -82,7 +83,8 @@
       "license_as_listed": "Not established",
       "permission_status": "not_verified",
       "reuse_permission_confirmed": false,
-      "checked_on": "2026-12-31"
+      "checked_on": "2026-12-31",
+      "source_title": "File:Hongik_emblem.svg"
     },
     {
       "id": "inu",
@@ -169,7 +171,8 @@
       "license_as_listed": "Not established",
       "permission_status": "not_verified",
       "reuse_permission_confirmed": false,
-      "checked_on": "2026-12-31"
+      "checked_on": "2026-12-31",
+      "source_title": "File:Korean_National_Police_University_Emblem.svg"
     },
     {
       "id": "knue",
@@ -296,7 +299,8 @@
       "license_as_listed": "Not established",
       "permission_status": "not_verified",
       "reuse_permission_confirmed": false,
-      "checked_on": "2026-12-31"
+      "checked_on": "2026-12-31",
+      "source_title": "File:University_of_Seoul.svg"
     },
     {
       "id": "wku",
