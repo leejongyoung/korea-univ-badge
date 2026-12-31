@@ -60,7 +60,8 @@
       "permission_status": "not_verified",
       "reuse_permission_confirmed": false,
       "checked_on": "2026-12-31",
-      "source_title": "File:Logo of GWANGJU INSTITUTE OF SCIENCE AND TECHNOLOGY.svg"
+      "source_title": "File:Logo of GWANGJU INSTITUTE OF SCIENCE AND TECHNOLOGY.svg",
+      "note": "원본 404"
     },
     {
       "id": "gwnu",
@@ -70,7 +71,8 @@
       "license_as_listed": "Not established",
       "permission_status": "not_verified",
       "reuse_permission_confirmed": false,
-      "checked_on": "2026-12-31"
+      "checked_on": "2026-12-31",
+      "note": "원본 404"
     },
     {
       "id": "hongik",
@@ -91,7 +93,8 @@
       "permission_status": "not_verified",
       "reuse_permission_confirmed": false,
       "checked_on": "2026-12-31",
-      "source_title": "File:Logo of INCHEON NATIONAL UNIVERSITY.svg"
+      "source_title": "File:Logo of INCHEON NATIONAL UNIVERSITY.svg",
+      "note": "원본 404"
     },
     {
       "id": "jnu",
@@ -122,7 +125,8 @@
       "permission_status": "not_verified",
       "reuse_permission_confirmed": false,
       "checked_on": "2026-12-31",
-      "source_title": "File:Logo of kangwon national university.svg"
+      "source_title": "File:Logo of kangwon national university.svg",
+      "note": "원본 404"
     },
     {
       "id": "kentech",
@@ -133,7 +137,8 @@
       "permission_status": "not_verified",
       "reuse_permission_confirmed": false,
       "checked_on": "2026-12-31",
-      "source_title": "File:Logo of KOREA INSTITUTE OF ENERGY TECHNOLOGY.svg"
+      "source_title": "File:Logo of KOREA INSTITUTE OF ENERGY TECHNOLOGY.svg",
+      "note": "원본 404"
     },
     {
       "id": "khu",
@@ -153,7 +158,8 @@
       "license_as_listed": "Not established",
       "permission_status": "not_verified",
       "reuse_permission_confirmed": false,
-      "checked_on": "2026-12-31"
+      "checked_on": "2026-12-31",
+      "note": "원본 404"
     },
     {
       "id": "knpu",
@@ -173,7 +179,8 @@
       "license_as_listed": "Not established",
       "permission_status": "not_verified",
       "reuse_permission_confirmed": false,
-      "checked_on": "2026-12-31"
+      "checked_on": "2026-12-31",
+      "note": "원본 404"
     },
     {
       "id": "konkuk",
@@ -204,7 +211,8 @@
       "permission_status": "not_verified",
       "reuse_permission_confirmed": false,
       "checked_on": "2026-12-31",
-      "source_title": "File:Logo of Kyonggi University.svg"
+      "source_title": "File:Logo of Kyonggi University.svg",
+      "note": "원본 404"
     },
     {
       "id": "pnu",
@@ -266,7 +274,7 @@
       "permission_status": "not_verified",
       "reuse_permission_confirmed": false,
       "checked_on": "2026-12-31",
-      "note": "공식 사이트 헤더 로고. 공식 원본은 클래스 기반 스타일을 쓰므로 인라인 후 SVGO 최적화. 재사용 허락 미확인."
+      "note": "공식 사이트 헤더 로고. 공식 원본은 클래스 기반 스타일을 쓰므로 인라인 후 SVGO 최적화. 재사용 허락 미확인. 원본 404"
     },
     {
       "id": "unist",
@@ -277,7 +285,8 @@
       "permission_status": "not_verified",
       "reuse_permission_confirmed": false,
       "checked_on": "2026-12-31",
-      "source_title": "File:유니스트 로고.svg"
+      "source_title": "File:유니스트 로고.svg",
+      "note": "원본 404"
     },
     {
       "id": "uos",
@@ -298,7 +307,8 @@
       "permission_status": "not_verified",
       "reuse_permission_confirmed": false,
       "checked_on": "2026-12-31",
-      "source_title": "File:Logo WonKwang University.svg"
+      "source_title": "File:Logo WonKwang University.svg",
+      "note": "원본 404"
     },
     {
       "id": "yonsei",
@@ -319,7 +329,8 @@
       "permission_status": "not_verified",
       "reuse_permission_confirmed": false,
       "checked_on": "2026-12-31",
-      "source_title": "File:Yeungnam University Logo.svg"
+      "source_title": "File:Yeungnam University Logo.svg",
+      "note": "원본 404"
     }
   ],
   "unresolved": [
