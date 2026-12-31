@@ -30,10 +30,9 @@ python3 scripts/audit_logo_sources.py
 
 ## 미해결 404
 
-Commons에서 원본 SVG를 찾지 못한 3건은 [출처 기록](logo-sources.json)의 `unresolved` 목록에 남겼습니다.
+Commons에서 원본 SVG를 찾지 못한 2건은 [출처 기록](logo-sources.json)의 `unresolved` 목록에 남겼습니다. 한국기술교육대 로고는 공식 사이트 헤더에서 확보해 반영했습니다 — 재사용 허락은 확인하지 않았습니다.
 
 | 학교 | 상태 |
 | --- | --- |
 | 한국교원대학교 | Commons에 로고타입 PNG만 존재. 공식 사이트 헤더는 텍스트 로고. 현재 SVG는래스터를 감싼 형태로 출처 기록은 보존 |
 | 금오공과대학교 | 공식 사이트 헤더는 래스터 PNG(491×66)만 제공. Commons에 원본 SVG 없음 |
-| 한국기술교육대학교 | 공식 사이트 헤더 SVG 확보 가능(리다이렉트 경로). 다음 감사에서 반영 검토 |

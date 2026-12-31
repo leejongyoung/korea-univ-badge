@@ -1,5 +1,5 @@
 {
-  "description": "수집한 대학 로고의 Wikimedia 원본 대조 기록. 2026-12-31 감사에서 원본 URL과 로고 파일을 해시로 대조했습니다. 404가 된 경로는 새 경로로 교체했습니다. 원본이 Commons에서 사라진 4건(한국교원대·금오공과대·원광대·한국기술교육대)은 아래 미해결 목록에 남겼습니다.",
+  "description": "수집한 대학 로고의 Wikimedia 원본 대조 기록. 2026-12-31 감사에서 원본 URL과 로고 파일을 해시로 대조했습니다. 404가 된 경로는 새 경로로 교체했습니다. 원본이 Commons에서 사라진 4건(한국교원대·금오공과대·원광대·한국기술교육대) 중 원광대·한국기술교육대는 대체 출처를 확보했고, 나머지 2건은 아래 미해결 목록에 남겼습니다.",
   "items": [
     {
       "id": "catholic",
@@ -258,13 +258,15 @@
     },
     {
       "id": "tukorea",
-      "source_kind": "wikimedia",
-      "source_url": "https://upload.wikimedia.org/wikipedia/commons/4/4b/Logo_of_TECH_UNIVERSITY_OF_KOREA.svg",
-      "local_sha256": "4007fc5aedd41cc3a0bc0395151734fc185ff498acbb7aa57d128c8a362e6064",
+      "source_kind": "official",
+      "source_url": "https://www.tukorea.ac.kr/intro/img/logo.svg",
+      "source_page": "https://www.tukorea.ac.kr/intro/index.html",
+      "local_sha256": "7718508a7d7f150f4eb0e9750d89bda750b049d468cbcb28167f3e1891b429b5",
       "license_as_listed": "Not established",
       "permission_status": "not_verified",
       "reuse_permission_confirmed": false,
-      "checked_on": "2026-12-31"
+      "checked_on": "2026-12-31",
+      "note": "공식 사이트 헤더 로고. 공식 원본은 클래스 기반 스타일을 쓰므로 인라인 후 SVGO 최적화. 재사용 허락 미확인."
     },
     {
       "id": "unist",
@@ -328,10 +330,6 @@
     {
       "id": "kit",
       "note": "Commons에 원본 SVG 없음. 공식 사이트 헤더는 래스터 PNG(491x66)만 제공."
-    },
-    {
-      "id": "tukorea",
-      "note": "공식 사이트 헤더 SVG 확보 가능(미반영). 다음 감사에서 검토."
     }
   ]
 }
