@@ -132,6 +132,7 @@ def main() -> int:
                 titles = []
             for title in titles:
                 try:
+                    time.sleep(args.delay)
                     new_url = file_url(title)
                     if not new_url:
                         continue
