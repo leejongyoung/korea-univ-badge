@@ -123,9 +123,14 @@ def main() -> int:
             entry["source_url"] = old_url
             continue
         except urllib.error.HTTPError as error:
-            entry["note"] = "원본 404" if error.code == 404 else f"요청 실패 HTTP {error.code}"
+            failure = "원본 404" if error.code == 404 else f"요청 실패 HTTP {error.code}"
+            if failure not in entry.get("note", ""):
+                note = entry.get("note", "")
+                entry["note"] = f"{note} {failure}".strip() if note else failure
         except Exception:
-            entry["note"] = "요청 실패"
+            if "요청 실패" not in entry.get("note", ""):
+                note = entry.get("note", "")
+                entry["note"] = f"{note} 요청 실패".strip() if note else "요청 실패"
 
         # 새 경로 탐색 — 내장 검색어를 우선 사용
         keywords = ([SEARCH_TERMS[univ_id]] if univ_id in SEARCH_TERMS else []) + \
